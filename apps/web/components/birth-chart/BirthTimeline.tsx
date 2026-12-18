@@ -222,6 +222,7 @@ export function BirthTimeline({ request, result, minutes }: Props) {
       </div>
       <label className="flex gap-2 text-sm"><input type="checkbox" checked={hidden} onChange={e=>setHidden(e.target.checked)}/>
         {en?"Hide birth details and use relative times in the report":"වාර්තාවේ උපන් විස්තර සඟවා සාපේක්ෂ වේලා පෙන්වන්න"}</label>
+      {extra!==null && (extra===0||extra===shift) && <p role="status">{en?"Choose three different times.":"වෙනස් වේලා තුනක් තෝරන්න."}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" disabled={loading || !shift || extra===0 || extra===shift || !!charts} onClick={compare}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">

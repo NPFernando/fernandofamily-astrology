@@ -86,6 +86,7 @@ export function HoroscopeReportClient() {
   const { dict, locale } = useLocale();
   const { recent, saveRecentBirthDetails } = useRecentBirthDetails();
   const privatePeople = usePrivatePeople();
+  const [temporary,setTemporary] = useState(false);
   const { unlocked, update: updateVault } = useLocalVault();
   const vaultLocation = useVaultRecentLocation();
   const router = useRouter();
@@ -114,6 +115,7 @@ export function HoroscopeReportClient() {
   useEffect(() => {
     if (!privatePeople.person) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate form fields when the active encrypted person changes.
+    setTemporary(false);
     setBirthDate(privatePeople.person.birth_date);
     setBirthTime(privatePeople.person.birth_time);
     setLocation(privatePeople.person.birthplace);
@@ -150,7 +152,7 @@ export function HoroscopeReportClient() {
         fetchDasha(request),
       ]);
       setResult({ request, identity, chart, dasha });
-      void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
+      if (!temporary) void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
     } catch (e) {
       setError(birthCalculationError(e, dict.ui));
     } finally {
@@ -232,9 +234,9 @@ export function HoroscopeReportClient() {
           <HoroscopeReportIcon className="text-3xl text-accent" />
           {dict.horoscopeReport.title}
         </h1>
-        <p className="mt-1 text-sm leading-relaxed opacity-80 sm:text-base">{dict.horoscopeReport.description}</p>
+        <p className="mt-1 text-sm leading-relaxed opacity-80 sm:text-base print:hidden">{dict.horoscopeReport.description}</p>
       </header>
-      <AcceptBirth apply={v=>{setResult(null);setBirthDate(v.date);setBirthTime(v.time);setLocation(v.place)}}/>
+      <AcceptBirth apply={v=>{privatePeople.selectPerson(null);setTemporary(true);setResult(null);setBirthDate(v.date);setBirthTime(v.time);setLocation(v.place)}}/>
 
       <section
         data-testid="horoscope-report-controls"
@@ -385,12 +387,12 @@ export function HoroscopeReportClient() {
             )}
           </section>
 
-          <section data-testid="horoscope-report-chart" className="flex flex-col gap-3">
+          <section data-testid="horoscope-report-chart" className="flex flex-col gap-3 break-inside-avoid">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.horoscopeReport.chartTitle}</h2>
             <BirthChartChart chart={result.chart} />
           </section>
 
-          <section data-testid="horoscope-report-dasha" className="flex flex-col gap-3">
+          <section data-testid="horoscope-report-dasha" className="flex flex-col gap-3 print:hidden">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.horoscopeReport.dashaTitle}</h2>
             <DashaTimeline periods={result.dasha.periods} />
           </section>

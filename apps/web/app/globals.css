@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@media (max-width: 639px) {
+  html { scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
+}
+
 /* Theme is toggled by adding/removing `dark` on <html> (see lib/theme-context.tsx),
    so `dark:` variants must key off that class, not just prefers-color-scheme. */
 @custom-variant dark (&:where(.dark, .dark *));

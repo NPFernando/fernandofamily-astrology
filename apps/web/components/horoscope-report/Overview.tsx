@@ -37,7 +37,7 @@ export function Overview({data}:{data:Data}) {
     <div className="flex flex-wrap items-center gap-3 print:hidden">
       <button className={button} aria-pressed={!advanced} onClick={()=>setAdvanced(false)}>{en?"Simple":"සරල"}</button>
       <button className={button} aria-pressed={advanced} onClick={()=>setAdvanced(true)}>{en?"Advanced":"විස්තරාත්මක"}</button>
-      <label><input type="checkbox" checked={both} onChange={e=>setBoth(e.target.checked)}/> English + සිංහල</label>
+      <label><input type="checkbox" checked={both} onChange={e=>setBoth(e.target.checked)}/> {dict.horoscopeReport.bothLanguages}</label>
       <label><input type="checkbox" checked={privateMode} onChange={e=>setPrivate(e.target.checked)}/> {en?"Hide birth details in this printout":"මුද්‍රණයේ උපන් විස්තර සඟවන්න"}</label>
     </div>
     {!privateMode && <p>{request.birth_date} · {request.birth_time} · {request.location_name} · {request.latitude}, {request.longitude} · {request.iana_tz}</p>}
@@ -63,18 +63,28 @@ export function Overview({data}:{data:Data}) {
               const row=extra.sensitivity?.[kind];
               return row?<p key={kind}>{d.sensitivity[kind]} · {row.seconds_since<900||row.seconds_until<=900?d.sensitivity.changes:d.sensitivity.stable} ±15 {d.sensitivity.minutes} · −{Math.ceil(row.seconds_since/60)} / +{Math.ceil(row.seconds_until/60)} {d.sensitivity.minutes}</p>:<p key={kind}>{d.sensitivity.polar}</p>;
             })}</div>}
-          <p className="text-xs">{d.birthTimeline.note} · astrology.fernandofamily.com/{lang}/methodology</p>
+          <p className="break-words text-xs">{english?"Estimates use the Lahiri sidereal zodiac. Times show proximity to a change, not certainty of birth time.":"ලාහිරි නිරයන රාශි චක්‍රය භාවිත කර ඇත. වෙනසට ඇති කාලය උපන් වේලාවේ නිරවද්‍යතාව තහවුරු නොකරයි."} · astrology.fernandofamily.com/{lang}/methodology</p>
         </section>
         <Reading chart={chart} identity={identity} lang={lang} advanced={advanced}/>
-        {both && lang!==locale && <section className="break-before-page text-sm">
-          <h3 className="font-bold">{d.horoscopeReport.dashaTitle}</h3>
-          {dasha.periods.map(p=><p key={p.key}>{planet(p.key)} · {p.start_date} – {p.end_date}</p>)}
-        </section>}
+        {both && lang!==locale && extra?.d9 && <div className="text-sm">
+          <h3 className="font-semibold">{d.birthChart.chartTitle} / D9</h3>
+          {chart.placements.map(p=>{
+            const division=extra.d9?.placements.find(g=>g.key===p.key);
+            return <p key={p.key}>{planet(p.key)} · {sign(p.rashi_key)} / {division ? sign(division.rashi_key) : d.ui.none}</p>;
+          })}
+        </div>}
       </div>;
     })}
     {extra?.d9 && <section className="break-inside-avoid">
-      <h3 className="mb-2 font-bold">D9 · Navamsa / නවාංශය</h3>
+      <h3 className="mb-2 font-bold">{dict.horoscopeReport.navamsaHeading}</h3>
       <RasiStyleChart chart={extra.d9} testIdPrefix="overview-d9" ascendantLabel={dict.sensitivity.lagna} showHouseNumbers/>
     </section>}
+    <section className="hidden print:block print:break-before-page">
+      <h3 className="font-bold">{languages.map(l=>getDictionary(l).horoscopeReport.dashaTitle).join(" / ")}</h3>
+      {dasha.periods.map(p=><div key={p.key} className="mt-3 break-inside-avoid">
+        <strong>{languages.map(l=>translateEnum(getDictionary(l),"horaPlanets",p.key)).join(" / ")} · {p.start_date} – {p.end_date}</strong>
+        <div className="grid grid-cols-3 gap-1 text-xs">{p.antardashas.map(a=><p key={a.key}>{languages.map(l=>translateEnum(getDictionary(l),"horaPlanets",a.key)).join(" / ")} · {a.start_date}</p>)}</div>
+      </div>)}
+    </section>
   </section>;
 }

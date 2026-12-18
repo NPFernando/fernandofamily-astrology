@@ -118,7 +118,7 @@ export function RasiStyleChart({
           <path d="M50,0 L100,50 L50,100 L0,50 Z" />
         </g>
       </svg>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{ascendantLabel}</caption>
         <thead>
           <tr>
@@ -143,7 +143,7 @@ export function RasiStyleChart({
             );
           })}
         </tbody>
-      </table>
+      </table></div>
       {houseRows.map(({ house, labelX, labelY, rashiKey, grahasHere, overlaysHere, isAscendant }) => (
         <div
           key={house}

@@ -25,6 +25,7 @@ export function BirthChartClient() {
   const { dict } = useLocale();
   const { recent, saveRecentBirthDetails } = useRecentBirthDetails();
   const privatePeople = usePrivatePeople();
+  const [temporary,setTemporary] = useState(false);
   const vaultLocation = useVaultRecentLocation();
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
@@ -49,6 +50,7 @@ export function BirthChartClient() {
   useEffect(() => {
     if (!privatePeople.person) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate form fields when the active encrypted person changes.
+    setTemporary(false);
     setBirthDate(privatePeople.person.birth_date);
     setBirthTime(privatePeople.person.birth_time);
     setLocation(privatePeople.person.birthplace);
@@ -77,7 +79,7 @@ export function BirthChartClient() {
         iana_tz: location!.iana_tz,
       });
       setResult(data);
-      void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
+      if (!temporary) void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
     } catch (e) {
       setError(birthCalculationError(e, dict.ui));
     } finally {
@@ -95,7 +97,7 @@ export function BirthChartClient() {
         <p className="mt-1 text-sm leading-relaxed opacity-80 sm:text-base">{dict.birthChart.description}</p>
         <p className="mt-2 text-sm font-medium">{dict.sensitivity.intro}</p>
       </header>
-      <AcceptBirth apply={v=>{setResult(null);setBirthDate(v.date);setBirthTime(v.time);setLocation(v.place)}}/>
+      <AcceptBirth apply={v=>{privatePeople.selectPerson(null);setTemporary(true);setResult(null);setBirthDate(v.date);setBirthTime(v.time);setLocation(v.place)}}/>
 
       <section
         data-testid="birth-chart-controls"

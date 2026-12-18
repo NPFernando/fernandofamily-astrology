@@ -1274,6 +1274,8 @@
     "yogataraNote": "Each graha's nakshatra and the angular distance to that nakshatra's junction star (yogatara) — the identified principal star classical astronomy anchors each nakshatra to. Star identifications follow the 1955 Calendar Reform Committee table, the same source whose Chitra (Spica) anchor defines this site's ayanamsa. A few junction stars lie outside their own equal 13°20′ nakshatra division — a documented property of the sky, shown as-is."
   },
   "horoscopeReport": {
+    "bothLanguages": "English + සිංහල",
+    "navamsaHeading": "D9 · Navamsa / නවාංශය",
     "title": "Horoscope Report",
     "description": "Create one practical Sri Lankan horoscope report from birth details, combining birth identity, D1 Rasi chart and Vimshottari Dasha without putting raw birth data in URLs.",
     "birthDetailsTitle": "Report birth details",

@@ -131,6 +131,23 @@ body.pancha-live-active main {
    never prints. The visibility approach keeps layout computation intact
    while suppressing everything except the sheet subtree. */
 @media print {
+  body:has(> .birth-print) > :not(.birth-print) {
+    display: none !important;
+  }
+  body:has(> .birth-print) {
+    display: block !important;
+    background: white !important;
+    color: black !important;
+  }
+  .birth-print {
+    display: block !important;
+    font-size: 10pt;
+    line-height: 1.3;
+    print-color-adjust: exact;
+  }
+  .birth-print tr {
+    break-inside: avoid;
+  }
   /* Pages WITH a dedicated print sheet (the Pancha Pakshi calculator) print
      only that sheet. Pages without one (body lacks .has-print-sheet) print
      their normal content, relying on print: utilities to hide controls —

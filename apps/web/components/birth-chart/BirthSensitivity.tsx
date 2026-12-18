@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BirthTimeline } from "./BirthTimeline";
 import { useLocale } from "@/lib/locale-context";
 import { nakshatraName, translateEnum } from "@/lib/i18n";
 import {
@@ -56,6 +57,7 @@ export function BirthSensitivity({ request }: { request: BirthChartRequest }) {
               ))}
             </div>
           </fieldset>
+          <BirthTimeline key={minutes} request={request} result={result} minutes={minutes} />
           <p className="my-3 text-sm">{copy.note}</p>
           <div aria-live="polite" className="grid gap-3 lg:grid-cols-3">
             {(["lagna", "nakshatra", "pada"] as const).map((kind) => {

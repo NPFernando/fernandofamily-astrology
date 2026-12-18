@@ -726,6 +726,9 @@
       "repoLinkLabel": "View full licensing details and source code"
     },
     "methodology": {
+      "comparisonTitle": "Checking historical birth charts",
+      "comparison": "We compared 100 published AstroSage charts from 1802 to 1967, covering all 27 Nakshatras. Using each chart’s stated time offset, the birth star, Pada and Moon sign matched in every case. This checks the calculations. It cannot confirm recorded birth times or predictions.",
+      "comparisonOffset": "For example, 10:00 on 8 January 1899 at UTC+05:30 gives Vishakha, Pada 4. The same clock reading in historical Colombo (UTC+05:19:32) gives Anuradha, Pada 1. Check which time standard an old record uses.",
       "title": "Methodology",
       "sunriseDay": "A Pancha Pakshi day runs from sunrise to the next sunrise, not from midnight to midnight. Sunrise, sunset, and the following sunrise are calculated precisely for your exact latitude, longitude, and timezone.",
       "birdMapping": "Your birth bird is derived from your birth Nakshatra and Paksha (waxing or waning moon), following the traditional five-bird mapping, or can be selected directly if your birth details aren't known.",

@@ -9,15 +9,7 @@ import { useLocale } from "@/lib/locale-context";
 import { nakshatraName, translateEnum } from "@/lib/i18n";
 import {
   birthCalculationError,
-  fetchBirthChart,
-  fetchBirthNakshatra,
-  fetchDasha,
-  type BirthChart as BirthChartData,
   type BirthNakshatraRequest,
-  type BirthNakshatraResponse,
-  type DashaTimeline as DashaTimelineData,
-  type MahadashaPeriod,
-  type AntardashaPeriod,
 } from "@/lib/api-client";
 import {
   DEFAULT_LOCATION,
@@ -39,27 +31,11 @@ import { usePrivatePeople } from "@/lib/use-private-people";
 import { PrivatePersonPicker } from "@/components/private-people/PrivatePersonPicker";
 import { PrivatePersonSaveButton } from "@/components/private-people/PrivatePersonSaveButton";
 
-type ReportResult = {
-  request: BirthNakshatraRequest;
-  identity: BirthNakshatraResponse;
-  chart: BirthChartData;
-  dasha: DashaTimelineData;
-};
-
-type CurrentDasha = {
-  mahadasha: MahadashaPeriod;
-  antardasha: AntardashaPeriod | null;
-} | null;
-
+import { lahiri } from "@/lib/horoscope/engine";
+import { civilDate, currentPeriod, type ReportResult } from "@/lib/horoscope/analysis";
+type CurrentDasha=ReturnType<typeof currentPeriod>;
 function todayKey() {
   return new Date().toISOString().slice(0, 10);
-}
-
-function findCurrentDasha(periods: MahadashaPeriod[], today: string): CurrentDasha {
-  const mahadasha = periods.find((period) => period.start_date <= today && today < period.end_date);
-  if (!mahadasha) return null;
-  const antardasha = mahadasha.antardashas.find((period) => period.start_date <= today && today < period.end_date) ?? null;
-  return { mahadasha, antardasha };
 }
 
 async function shareOrDownloadPng(blob: Blob, filename: string) {
@@ -128,7 +104,13 @@ export function HoroscopeReportClient() {
     && snapshot.request.latitude === location.latitude && snapshot.request.longitude === location.longitude
     && snapshot.request.iana_tz === location.iana_tz && snapshot.request.location_name === location.name
     ? snapshot : null;
-  const currentDasha = useMemo(() => (result ? findCurrentDasha(result.dasha.periods, todayKey()) : null), [result]);
+  const [now,setNow]=useState(()=>Date.now());
+  useEffect(()=>{
+    if(!result)return;
+    const id=setInterval(()=>setNow(Date.now()),30000);
+    return ()=>clearInterval(id);
+  },[result]);
+  const currentDasha = useMemo(() => (result ? currentPeriod(result.dasha.periods, civilDate(now,result.request.iana_tz)) : null), [result,now]);
 
   async function calculate() {
     if (!canCalculate) return;
@@ -146,12 +128,8 @@ export function HoroscopeReportClient() {
         longitude: location!.longitude,
         iana_tz: location!.iana_tz,
       };
-      const [identity, chart, dasha] = await Promise.all([
-        fetchBirthNakshatra(request),
-        fetchBirthChart(request),
-        fetchDasha(request),
-      ]);
-      setResult({ request, identity, chart, dasha });
+      setResult(await lahiri.calculate(request));
+      setNow(Date.now());
       if (!temporary) void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
     } catch (e) {
       setError(birthCalculationError(e, dict.ui));
@@ -296,7 +274,7 @@ export function HoroscopeReportClient() {
       {result && report && (
         <section data-testid="horoscope-report-result" className="flex flex-col gap-5 print:gap-4">
           {location && <ContinueWith entry={{date:birthDate,time:birthTime,place:location}}/>}
-          <Overview key={JSON.stringify(result.request)} data={result}/>
+          <Overview key={JSON.stringify(result.request)} data={result} now={now}/>
           <div className="print:hidden rounded-xl border border-black/10 bg-white/30 p-4 dark:border-white/10 dark:bg-white/[.03]">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.horoscopeReport.actionsTitle}</h2>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -394,7 +372,7 @@ export function HoroscopeReportClient() {
 
           <section data-testid="horoscope-report-dasha" className="flex flex-col gap-3 print:hidden">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.horoscopeReport.dashaTitle}</h2>
-            <DashaTimeline periods={result.dasha.periods} />
+            <DashaTimeline periods={result.dasha.periods} day={civilDate(now,result.request.iana_tz)} />
           </section>
         </section>
       )}

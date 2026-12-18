@@ -111,6 +111,46 @@ def _plausible_rise_set(value: list, jd: float) -> bool:
     return (0.0 <= fractional_hour < 24.0) and abs(result_jd - jd) <= 2.0
 
 
+def _nakshatra_spans(sunrise: float, next_sunrise: float, place, offset: float) -> list[NakshatraSpan]:
+    """Cover the sunrise day, including short stars and the Revati wrap.
+
+    The vendor's successor repeats the original pada, and interpolation can
+    assign a previous-day start a day too early. Solve each actual crossing
+    on the same sidereal Moon used by the birth chart instead.
+    """
+    width = 360 / 27
+    longitude = adapter.moon_longitude(sunrise, place)
+    index = int(longitude / width)
+
+    def crossing(left: float, right: float, target: float) -> float:
+        # Moon moves east < 40 degrees over this two-day bracket. Signed
+        # angular differences stay continuous through the 360/0 boundary.
+        for _ in range(22):
+            mid = (left + right) / 2
+            if (adapter.moon_longitude(mid, place) - target + 180) % 360 >= 180:
+                right = mid
+            else:
+                left = mid
+        return (left + right) / 2
+
+    start = crossing(sunrise - 2, sunrise, index * width)
+    pada = int(longitude * 108 / 360) % 4 + 1
+    spans = []
+    while start < next_sunrise:
+        end = crossing(start, start + 2, (index + 1) * width)
+        if not 0.5 < end - start < 1.6:
+            raise PanchangaInternalError("invalid lunar mansion crossing interval")
+        spans.append(NakshatraSpan(
+            key=repository.NAKSHATRA_KEYS[index],
+            index=index + 1,
+            pada=pada,
+            starts_at=_jd_to_aware_datetime(start, offset),
+            ends_at=_jd_to_aware_datetime(end, offset),
+        ))
+        start, index, pada = end, (index + 1) % 27, 1
+    return spans
+
+
 def compute_daily_panchanga(
     target_date: date_type,
     location_name: str,
@@ -123,15 +163,8 @@ def compute_daily_panchanga(
     offset_hours = resolve_utc_offset_hours(target_date, tz)
     place = pp_adapter.place(location_name, latitude, longitude, offset_hours)
 
-    # Every value is anchored at local noon: unambiguously inside the
-    # sunrise-to-sunrise panchanga day. The element functions
-    # (tithi/nakshatra/yogam) re-anchor to sunrise internally, so they return
-    # the traditional at-sunrise elements either way — but the
-    # weekday-dependent values (vaara, kalam offsets) sit exactly on the
-    # vedic-day boundary at the sunrise JD itself and empirically round to
-    # the PREVIOUS day there (observed: Tuesday reported as Monday, selecting
-    # Monday's kalam offsets). Sunrise is still validated first so polar
-    # inputs fail with the controlled error before any element math runs.
+    # Keep weekday and kalam lookups at noon to avoid rounding across
+    # the Vedic day boundary. Lunar elements require the actual sunrise.
     noon_jd = pp_adapter.julian_day_number(
         pp_adapter.date(target_date.year, target_date.month, target_date.day), (12, 0, 0)
     )
@@ -145,10 +178,10 @@ def compute_daily_panchanga(
         raise PanchangaInternalError("next sunrise does not follow sunrise")
 
     weekday = WEEKDAY_ORDER[pp_adapter.weekday_index_0based(noon_jd, place)]
-    paksha = PakshaId.waxing if pp_adapter.paksha_index_1based(noon_jd, place) == 1 else PakshaId.waning
+    paksha = PakshaId.waxing if pp_adapter.paksha_index_1based(sunrise_jd, place) == 1 else PakshaId.waning
 
     # Tithi — [no, start, end] (+ [next_no, next_start, next_end]).
-    raw_tithi = adapter.tithi(noon_jd, place)
+    raw_tithi = adapter.tithi(sunrise_jd, place)
     tithi_spans = [
         TithiSpan(
             key=repository.TITHI_KEYS[int(raw_tithi[0]) - 1],
@@ -167,30 +200,10 @@ def compute_daily_panchanga(
             )
         )
 
-    # Nakshatra — [no, pada, start, end] (+ [next_no, next_pada, next_end]).
-    raw_nak = adapter.nakshatra(noon_jd, place)
-    nakshatra_spans = [
-        NakshatraSpan(
-            key=repository.NAKSHATRA_KEYS[int(raw_nak[0]) - 1],
-            index=int(raw_nak[0]),
-            pada=int(raw_nak[1]),
-            starts_at=_hours_to_datetime(target_date, raw_nak[2], offset_hours),
-            ends_at=_hours_to_datetime(target_date, raw_nak[3], offset_hours),
-        )
-    ]
-    if len(raw_nak) >= 7:
-        nakshatra_spans.append(
-            NakshatraSpan(
-                key=repository.NAKSHATRA_KEYS[int(raw_nak[4]) - 1],
-                index=int(raw_nak[4]),
-                pada=int(raw_nak[5]),
-                starts_at=None,  # upstream provides no start for the successor entry
-                ends_at=_hours_to_datetime(target_date, raw_nak[6], offset_hours),
-            )
-        )
+    nakshatra_spans = _nakshatra_spans(sunrise_jd, next_sunrise_jd, place, offset_hours)
 
     # Yoga — [no, start, end, frac] (+ [next_no, next_start, next_end, next_frac]).
-    raw_yoga = adapter.yogam(noon_jd, place)
+    raw_yoga = adapter.yogam(sunrise_jd, place)
     yoga_spans = [
         YogaSpan(
             key=repository.YOGA_KEYS[int(raw_yoga[0]) - 1],
@@ -239,13 +252,12 @@ def compute_daily_panchanga(
     ritu_index = adapter.ritu(month_index)
     ritu = Ritu(key=repository.RITU_KEYS[ritu_index], index=ritu_index)
 
-    raw_moon_rashi = adapter.raasi(noon_jd, place)
-    moon_rashi_index = int(raw_moon_rashi[0])
+    moon_rashi_index = pp_adapter.natal_moon_rashi_1based(sunrise_jd, place)
     moon_rashi = MoonRashiSpan(
         key=repository.RASHI_KEYS[moon_rashi_index - 1],
         index=moon_rashi_index,
-        starts_at=_jd_to_aware_datetime(adapter.previous_moon_rashi_entry_jd(noon_jd, place), offset_hours),
-        ends_at=_hours_to_datetime(target_date, raw_moon_rashi[1], offset_hours),
+        starts_at=_jd_to_aware_datetime(adapter.previous_moon_rashi_entry_jd(sunrise_jd, place), offset_hours),
+        ends_at=_jd_to_aware_datetime(adapter.next_moon_rashi_entry_jd(sunrise_jd, place), offset_hours),
     )
 
     # Rahu Kalaya has good independent evidence of active Sri Lankan daily
@@ -262,7 +274,7 @@ def compute_daily_panchanga(
 
     graha_positions = compute_graha_positions(noon_jd, place)
 
-    is_poya, poya, next_poya, sinhala_month = compute_poya(target_date, place, offset_hours)
+    is_poya, poya, next_poya, sinhala_month = compute_poya(target_date, place, offset_hours, sri_lanka=tz.key == "Asia/Colombo")
 
     return DailyPanchanga(
         engine=engine,
@@ -347,11 +359,11 @@ def _compute_month_day(
     noon_jd = pp_adapter.julian_day_number(
         pp_adapter.date(target_date.year, target_date.month, target_date.day), (12, 0, 0)
     )
-    _validated_sunrise_jd(noon_jd, place)
+    sunrise_jd = _validated_sunrise_jd(noon_jd, place)
 
     weekday = WEEKDAY_ORDER[pp_adapter.weekday_index_0based(noon_jd, place)]
-    paksha = PakshaId.waxing if pp_adapter.paksha_index_1based(noon_jd, place) == 1 else PakshaId.waning
-    raw_tithi = adapter.tithi(noon_jd, place)
+    paksha = PakshaId.waxing if pp_adapter.paksha_index_1based(sunrise_jd, place) == 1 else PakshaId.waning
+    raw_tithi = adapter.tithi(sunrise_jd, place)
     tithi_spans = _tithi_spans_from_raw(raw_tithi, target_date, offset_hours)
 
     raw_moonrise = adapter.moonrise(noon_jd, place)
@@ -366,7 +378,7 @@ def _compute_month_day(
         if _plausible_rise_set(raw_moonset, noon_jd)
         else None
     )
-    is_poya, poya, _next_poya_info, sinhala_month = compute_poya(target_date, place, offset_hours)
+    is_poya, poya, _next_poya_info, sinhala_month = compute_poya(target_date, place, offset_hours, sri_lanka=tz.key == "Asia/Colombo")
 
     return MonthPanchangaDay(
         date=target_date,
@@ -660,8 +672,24 @@ def _sinhala_month_at(day: date_type, place) -> tuple[str, bool]:
 
 
 def compute_poya(
-    target_date: date_type, place, offset_hours: float
+    target_date: date_type, place, offset_hours: float, *, sri_lanka: bool = False
 ) -> tuple[bool, PoyaInfo | None, NextPoya, SinhalaMonth]:
+    if sri_lanka:
+        # Civil holidays apply nationally, even when the astronomical
+        # month or sunset calculation differs at a particular location.
+        from app.modules.panchanga.poya_calendar import published_poya
+
+        published = published_poya(target_date)
+        if published is not None:
+            day, key = published
+            today = day == target_date
+            return (
+                today,
+                PoyaInfo(month_key=key) if today else None,
+                NextPoya(date=day, month_key=key),
+                SinhalaMonth(key=key, is_adhi=key.startswith("adhi-")),
+            )
+
     is_poya = False
     poya: PoyaInfo | None = None
     start = _purnima_start_near(target_date, place, offset_hours)

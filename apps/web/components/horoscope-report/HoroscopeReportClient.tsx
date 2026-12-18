@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale } from "@/lib/locale-context";
 import { nakshatraName, translateEnum } from "@/lib/i18n";
 import {
-  ApiError,
+  birthCalculationError,
   fetchBirthChart,
   fetchBirthNakshatra,
   fetchDasha,
@@ -143,7 +143,7 @@ export function HoroscopeReportClient() {
       setResult({ request, identity, chart, dasha });
       void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
     } catch (e) {
-      setError(e instanceof ApiError ? dict.ui.error : dict.ui.error);
+      setError(birthCalculationError(e, dict.ui));
     } finally {
       setLoading(false);
     }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale } from "@/lib/locale-context";
 import { nakshatraName, translateEnum } from "@/lib/i18n";
 import {
+  birthCalculationError,
   fetchBirthNakshatra,
   type BirthNakshatraResponse,
 } from "@/lib/api-client";
@@ -105,8 +106,8 @@ export function BirthNakshatraClient() {
         iana_tz: location!.iana_tz,
       });
       setAnswer({ inputs, data });
-    } catch {
-      setError(dict.ui.error);
+    } catch (e) {
+      setError(birthCalculationError(e, dict.ui));
     } finally {
       setLoading(false);
     }

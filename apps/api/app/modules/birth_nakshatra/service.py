@@ -22,7 +22,7 @@ def resolve_birth_nakshatra(
     validation.validate_supported_date(request.birth_date, "birth_date")
     pp_adapter.ensure_ayanamsa()
 
-    offset_hours = pp_calculator.resolve_utc_offset_hours(request.birth_date, tz)
+    offset_hours = pp_calculator.birth_offset_hours(request.birth_date, request.birth_time, tz)
     place = pp_adapter.place(request.location_name, request.latitude, request.longitude, offset_hours)
     jd = pp_adapter.julian_day_number(
         pp_adapter.date(request.birth_date.year, request.birth_date.month, request.birth_date.day),

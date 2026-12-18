@@ -114,3 +114,24 @@ test("edits invalidate results and language changes keep temporary inputs", asyn
   await page.reload();
   await expect(page.locator('input[type="date"]')).toHaveValue("");
 });
+
+for (const locale of ["en", "si"] as const) {
+  test(`historical Colombo clock changes (${locale})`, async ({ page }) => {
+    await openBirthNakshatra(page, locale);
+    const dict = DICTS[locale];
+    const calculate = page.getByRole("button", { name: dict.birthNakshatra.calculate });
+    await page.locator('input[type="time"]').fill("00:15:00");
+    for (const [date, message] of [
+      ["1996-05-25", dict.ui.skippedBirthTime],
+      ["2006-04-15", dict.ui.repeatedBirthTime],
+    ]) {
+      await page.locator('input[type="date"]').fill(date);
+      await calculate.click();
+      await expect(page.getByText(message, { exact: true })).toBeVisible();
+      await expect(page.getByTestId("birth-nakshatra-result")).toHaveCount(0);
+    }
+    await page.locator('input[type="time"]').fill("01:00:00");
+    await calculate.click();
+    await expect(page.getByTestId("birth-nakshatra-result")).toBeVisible();
+  });
+}

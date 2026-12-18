@@ -73,14 +73,14 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </div>
         <div
           aria-hidden
-          className="relative mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:justify-start"
+          className="relative mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-4 lg:justify-start"
         >
           {BIRD_ORDER.map((bird) => {
             const Icon = BIRD_ICONS[bird];
             return (
               <span
                 key={bird}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/20 backdrop-blur-sm sm:h-14 sm:w-14"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/20 backdrop-blur-sm sm:h-14 sm:w-14"
               >
                 <Icon className="text-2xl sm:text-3xl" />
               </span>

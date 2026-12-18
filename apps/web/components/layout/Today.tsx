@@ -49,7 +49,7 @@ export function Today() {
         <h2 className="text-lg font-semibold">
           {labels.colombo}
           {day && <span className="ml-3 text-sm font-normal text-amber-200">
-            {new Intl.DateTimeFormat(locale, { timeZone, dateStyle: "medium" }).format(new Date(day.sunrise))}
+            {new Intl.DateTimeFormat(locale, { timeZone, dateStyle: locale === "si" ? "short" : "medium" }).format(new Date(day.sunrise))}
           </span>}
         </h2>
         <Link href={`/${locale}/muhurta`} className="rounded-full bg-amber-200 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-100">{labels.times} →</Link>

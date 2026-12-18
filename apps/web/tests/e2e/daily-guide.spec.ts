@@ -71,7 +71,7 @@ for (const locale of ["en", "si"] as const) {
     await expect(page.locator('[data-testid="daily-guide-panchanga"]')).toBeVisible();
     await expect(page.locator('[data-testid="daily-guide-sun-moon"]')).toBeVisible();
     await expect(page.locator('[data-testid="daily-guide-avoid-times"]').getByText(dict.panchanga.rahuKala)).toBeVisible();
-    await expect(page.getByText(dict.panchanga.nakshatra).first()).toBeVisible();
+    await expect(page.getByTestId("daily-guide-panchanga").getByText(dict.panchanga.nakshatra, { exact: true })).toBeVisible();
     await expect(page.getByText(dict.dailyGuide.timeline.title)).toBeVisible();
     watcher.assertClean();
   });

@@ -96,11 +96,14 @@ export default async function LocaleLayout({
         <ThemeProvider>
           <LocaleProvider locale={locale}>
             <LocalVaultProvider>
+              <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-background focus:p-4">
+                {getDictionary(locale).personalDay.skip}
+              </a>
               <Nav />
               <CommandPalette />
               <ServiceWorkerRegister />
               <FeatureMasthead />
-              <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+              <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
               <Footer />
             </LocalVaultProvider>
           </LocaleProvider>

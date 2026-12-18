@@ -8,6 +8,11 @@ from app.main import app
 client = TestClient(app)
 
 
+@pytest.fixture(autouse=True)
+def isolate_request_counts(monkeypatch):
+    monkeypatch.setattr(rate_limit, "_hits", {})
+
+
 def calculate(date, time, lat, lon, route="birth-nakshatra/resolve"):
     response = client.post(f"/api/v1/{route}", json={
         "birth_date": date, "birth_time": time, "iana_tz": "Asia/Colombo",
@@ -18,7 +23,6 @@ def calculate(date, time, lat, lon, route="birth-nakshatra/resolve"):
 
 
 def test_eap1260_72_6():
-    rate_limit._hits.clear()
     instant = ("2001-11-06", "08:41:00", 7.58, 81.75)
     result = calculate(*instant)
     assert result["location"]["utc_offset_minutes"] == 360
@@ -31,7 +35,6 @@ def test_eap1260_72_6():
 
 
 def test_eap1260_52_1():
-    rate_limit._hits.clear()
     chart = calculate("1975-09-21", "15:00:00", 7.7, 81.7, "birth-chart/rasi")
     signs = {p["key"]: p["rashi_index"] for p in chart["placements"]}
     # Tentative right column reading, canvas 1.
@@ -46,7 +49,6 @@ def test_eap1260_52_1():
 ])
 def test_date_only_engine_ranges(date, lat, lon, stars, sign):
     # Sampling only. No inferred time or claim that the manuscript agrees.
-    rate_limit._hits.clear()
     times = [f"{hour:02}:00:00" for hour in range(24)] + ["23:59:59"]
     samples = [calculate(date, t, lat, lon) for t in times]
     assert {s["nakshatra"]["index"] for s in samples} == stars

@@ -1218,6 +1218,24 @@
     "ascendant": "Ascendant (Lagna)",
     "layoutNote": "Shown in the North Indian diamond style, matching Sri Lankan kendaraya convention: house 1 (Lagna) always sits in the top diamond — which rashi falls in each house rotates with the Ascendant instead."
   },
+  "sensitivity": {
+    "intro": "Unsure of the exact time? Enter your best estimate to check nearby Lagna, Nakshatra and Pada changes.",
+    "title": "Birth-time sensitivity",
+    "action": "Check nearby transitions",
+    "range": "How uncertain is the birth time?",
+    "minutes": "min",
+    "lagna": "Lagna",
+    "nakshatra": "Nakshatra",
+    "pada": "Pada",
+    "changes": "Changes within",
+    "stable": "Stable within",
+    "previous": "Previous change",
+    "next": "Next change",
+    "note": "Estimated local times at the birthplace. The highlighted changes fall within your selected range.",
+    "polar": "Lagna transitions are unavailable above 65° north or south.",
+    "earlier": "Earlier",
+    "later": "Later"
+  },
   "birthChart": {
     "title": "Birth Chart (Rasi)",
     "description": "The D1 Rasi chart is the main birth chart — planet and Ascendant placements by house, read for self, relationships, career and every other area of life.",

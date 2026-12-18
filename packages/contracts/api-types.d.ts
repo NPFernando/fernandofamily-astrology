@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/birth-chart/sensitivity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transitions */
+        post: operations["transitions_api_v1_birth_chart_sensitivity_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/birth-nakshatra/resolve": {
         parameters: {
             query?: never;
@@ -1064,6 +1081,29 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** Interval */
+        Interval: {
+            /** Current */
+            current: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Following */
+            following: string;
+            /** Previous */
+            previous: string;
+            /** Seconds Since */
+            seconds_since: number;
+            /** Seconds Until */
+            seconds_until: number;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+        };
         /** KalamRange */
         KalamRange: {
             /**
@@ -2084,6 +2124,12 @@ export interface components {
              */
             sub_period_count: number;
         };
+        /** Sensitivity */
+        Sensitivity: {
+            lagna: components["schemas"]["Interval"] | null;
+            nakshatra: components["schemas"]["Interval"];
+            pada: components["schemas"]["Interval"];
+        };
         /** SinhalaMonth */
         SinhalaMonth: {
             /** Is Adhi */
@@ -2248,6 +2294,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BirthChart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transitions_api_v1_birth_chart_sensitivity_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BirthChartRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sensitivity"];
                 };
             };
             /** @description Validation Error */

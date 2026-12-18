@@ -1640,6 +1640,51 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "Interval": {
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "string"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "following": {
+            "title": "Following",
+            "type": "string"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": "string"
+          },
+          "seconds_since": {
+            "title": "Seconds Since",
+            "type": "integer"
+          },
+          "seconds_until": {
+            "title": "Seconds Until",
+            "type": "integer"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "previous",
+          "current",
+          "following",
+          "starts_at",
+          "ends_at",
+          "seconds_since",
+          "seconds_until"
+        ],
+        "title": "Interval",
+        "type": "object"
+      },
       "KalamRange": {
         "properties": {
           "ends_at": {
@@ -4121,6 +4166,33 @@
         "title": "ScheduleSummary",
         "type": "object"
       },
+      "Sensitivity": {
+        "properties": {
+          "lagna": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nakshatra": {
+            "$ref": "#/components/schemas/Interval"
+          },
+          "pada": {
+            "$ref": "#/components/schemas/Interval"
+          }
+        },
+        "required": [
+          "lagna",
+          "nakshatra",
+          "pada"
+        ],
+        "title": "Sensitivity",
+        "type": "object"
+      },
       "SinhalaMonth": {
         "properties": {
           "is_adhi": {
@@ -4486,6 +4558,47 @@
           }
         },
         "summary": "Rasi",
+        "tags": [
+          "birth-chart"
+        ]
+      }
+    },
+    "/api/v1/birth-chart/sensitivity": {
+      "post": {
+        "operationId": "transitions_api_v1_birth_chart_sensitivity_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BirthChartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sensitivity"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Transitions",
         "tags": [
           "birth-chart"
         ]

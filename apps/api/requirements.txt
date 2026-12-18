@@ -10,5 +10,5 @@ geopy==2.5.0
 requests==2.34.2
 timezonefinder==8.3.0
 python-dateutil==2.9.0.post0
-certifi==2026.7.22
+certifi==2026.10.18
 geocoder==1.38.1

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale } from "@/lib/locale-context";
-import { ApiError, fetchBirthChart, type BirthChart as BirthChartData } from "@/lib/api-client";
+import { birthCalculationError, fetchBirthChart, type BirthChart as BirthChartData } from "@/lib/api-client";
 import {
   DEFAULT_LOCATION,
   LocationPicker,
@@ -12,6 +12,8 @@ import {
 import { TargetDateTimeFields } from "@/components/pancha-pakshi/TargetDateTimeFields";
 import { BirthChartIcon } from "@/components/icons/features";
 import { BirthChartChart } from "@/components/birth-chart/BirthChartChart";
+import { BirthSensitivity } from "./BirthSensitivity";
+import { AcceptBirth, ContinueWith } from "./Transfer";
 import { YogataraTable } from "@/components/birth-chart/YogataraTable";
 import { useRecentBirthDetails } from "@/lib/recent-birth-details";
 import { ResultExplanation } from "@/components/ui/ResultExplanation";
@@ -23,6 +25,7 @@ export function BirthChartClient() {
   const { dict } = useLocale();
   const { recent, saveRecentBirthDetails } = useRecentBirthDetails();
   const privatePeople = usePrivatePeople();
+  const [temporary,setTemporary] = useState(false);
   const vaultLocation = useVaultRecentLocation();
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
@@ -47,6 +50,7 @@ export function BirthChartClient() {
   useEffect(() => {
     if (!privatePeople.person) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate form fields when the active encrypted person changes.
+    setTemporary(false);
     setBirthDate(privatePeople.person.birth_date);
     setBirthTime(privatePeople.person.birth_time);
     setLocation(privatePeople.person.birthplace);
@@ -75,9 +79,9 @@ export function BirthChartClient() {
         iana_tz: location!.iana_tz,
       });
       setResult(data);
-      void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
+      if (!temporary) void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
     } catch (e) {
-      setError(e instanceof ApiError ? dict.ui.error : dict.ui.error);
+      setError(birthCalculationError(e, dict.ui));
     } finally {
       setLoading(false);
     }
@@ -91,7 +95,9 @@ export function BirthChartClient() {
           {dict.birthChart.title}
         </h1>
         <p className="mt-1 text-sm leading-relaxed opacity-80 sm:text-base">{dict.birthChart.description}</p>
+        <p className="mt-2 text-sm font-medium">{dict.sensitivity.intro}</p>
       </header>
+      <AcceptBirth apply={v=>{privatePeople.selectPerson(null);setTemporary(true);setResult(null);setBirthDate(v.date);setBirthTime(v.time);setLocation(v.place)}}/>
 
       <section
         data-testid="birth-chart-controls"
@@ -105,6 +111,7 @@ export function BirthChartClient() {
           <TargetDateTimeFields
             value={{ date: birthDate, time: birthTime }}
             onChange={(value) => {
+              setResult(null);
               setBirthDate(value.date);
               setBirthTime(value.time);
             }}
@@ -113,7 +120,10 @@ export function BirthChartClient() {
           />
           <div>
             <p className="mb-2 text-sm opacity-70">{dict.ui.location}</p>
-            <LocationPicker value={location} onChange={setLocation} />
+            <LocationPicker value={location} onChange={(value) => {
+              setResult(null);
+              setLocation(value);
+            }} />
           </div>
           <button
             type="button"
@@ -126,6 +136,20 @@ export function BirthChartClient() {
           {privatePeople.unlocked && <PrivatePersonSaveButton disabled={!canCalculate} onSave={savePrivatePerson} />}
         </div>
       </section>
+
+      {canCalculate && location && (
+        <BirthSensitivity
+          key={JSON.stringify([birthDate, birthTime.slice(0, 5), birthTime.slice(6) || "00", location.latitude, location.longitude, location.iana_tz])}
+          request={{
+            birth_date: birthDate,
+            birth_time: birthTime.length === 5 ? `${birthTime}:00` : birthTime,
+            location_name: location.name,
+            latitude: location.latitude,
+            longitude: location.longitude,
+            iana_tz: location.iana_tz,
+          }}
+        />
+      )}
 
       {error && (
         <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm">
@@ -143,8 +167,12 @@ export function BirthChartClient() {
         </div>
       )}
 
-      {result && (
+      {result && location && result.birth_date === birthDate &&
+        result.birth_time === (birthTime.length === 5 ? `${birthTime}:00` : birthTime) &&
+        result.location.latitude === location.latitude && result.location.longitude === location.longitude &&
+        result.location.iana_tz === location.iana_tz && (
         <section data-testid="birth-chart-result" className="flex flex-col gap-3">
+          <ContinueWith entry={{date:birthDate,time:birthTime,place:location}}/>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.birthChart.chartTitle}</h2>
             <button

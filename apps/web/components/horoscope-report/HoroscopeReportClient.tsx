@@ -1,20 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AcceptBirth, ContinueWith } from "@/components/birth-chart/Transfer";
+import { Overview } from "./Overview";
 import { useLocale } from "@/lib/locale-context";
 import { nakshatraName, translateEnum } from "@/lib/i18n";
 import {
-  ApiError,
-  fetchBirthChart,
-  fetchBirthNakshatra,
-  fetchDasha,
-  type BirthChart as BirthChartData,
+  birthCalculationError,
   type BirthNakshatraRequest,
-  type BirthNakshatraResponse,
-  type DashaTimeline as DashaTimelineData,
-  type MahadashaPeriod,
-  type AntardashaPeriod,
 } from "@/lib/api-client";
 import {
   DEFAULT_LOCATION,
@@ -36,27 +31,11 @@ import { usePrivatePeople } from "@/lib/use-private-people";
 import { PrivatePersonPicker } from "@/components/private-people/PrivatePersonPicker";
 import { PrivatePersonSaveButton } from "@/components/private-people/PrivatePersonSaveButton";
 
-type ReportResult = {
-  request: BirthNakshatraRequest;
-  identity: BirthNakshatraResponse;
-  chart: BirthChartData;
-  dasha: DashaTimelineData;
-};
-
-type CurrentDasha = {
-  mahadasha: MahadashaPeriod;
-  antardasha: AntardashaPeriod | null;
-} | null;
-
+import { lahiri } from "@/lib/horoscope/engine";
+import { civilDate, currentPeriod, type ReportResult } from "@/lib/horoscope/analysis";
+type CurrentDasha=ReturnType<typeof currentPeriod>;
 function todayKey() {
   return new Date().toISOString().slice(0, 10);
-}
-
-function findCurrentDasha(periods: MahadashaPeriod[], today: string): CurrentDasha {
-  const mahadasha = periods.find((period) => period.start_date <= today && today < period.end_date);
-  if (!mahadasha) return null;
-  const antardasha = mahadasha.antardashas.find((period) => period.start_date <= today && today < period.end_date) ?? null;
-  return { mahadasha, antardasha };
 }
 
 async function shareOrDownloadPng(blob: Blob, filename: string) {
@@ -83,6 +62,7 @@ export function HoroscopeReportClient() {
   const { dict, locale } = useLocale();
   const { recent, saveRecentBirthDetails } = useRecentBirthDetails();
   const privatePeople = usePrivatePeople();
+  const [temporary,setTemporary] = useState(false);
   const { unlocked, update: updateVault } = useLocalVault();
   const vaultLocation = useVaultRecentLocation();
   const router = useRouter();
@@ -91,7 +71,7 @@ export function HoroscopeReportClient() {
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
   const [location, setLocation] = useState<LocationValue | null>(null);
-  const [result, setResult] = useState<ReportResult | null>(null);
+  const [snapshot, setResult] = useState<ReportResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -111,6 +91,7 @@ export function HoroscopeReportClient() {
   useEffect(() => {
     if (!privatePeople.person) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate form fields when the active encrypted person changes.
+    setTemporary(false);
     setBirthDate(privatePeople.person.birth_date);
     setBirthTime(privatePeople.person.birth_time);
     setLocation(privatePeople.person.birthplace);
@@ -118,10 +99,22 @@ export function HoroscopeReportClient() {
   }, [privatePeople.person]);
 
   const canCalculate = birthDate !== "" && birthTime !== "" && location !== null;
-  const currentDasha = useMemo(() => (result ? findCurrentDasha(result.dasha.periods, todayKey()) : null), [result]);
+  const result = snapshot && location && snapshot.request.birth_date === birthDate
+    && snapshot.request.birth_time === (birthTime.length === 5 ? birthTime + ":00" : birthTime)
+    && snapshot.request.latitude === location.latitude && snapshot.request.longitude === location.longitude
+    && snapshot.request.iana_tz === location.iana_tz && snapshot.request.location_name === location.name
+    ? snapshot : null;
+  const [now,setNow]=useState(()=>Date.now());
+  useEffect(()=>{
+    if(!result)return;
+    const id=setInterval(()=>setNow(Date.now()),30000);
+    return ()=>clearInterval(id);
+  },[result]);
+  const currentDasha = useMemo(() => (result ? currentPeriod(result.dasha.periods, civilDate(now,result.request.iana_tz)) : null), [result,now]);
 
   async function calculate() {
     if (!canCalculate) return;
+    setResult(null);
     setLoading(true);
     setError(null);
     setShareError(false);
@@ -135,15 +128,11 @@ export function HoroscopeReportClient() {
         longitude: location!.longitude,
         iana_tz: location!.iana_tz,
       };
-      const [identity, chart, dasha] = await Promise.all([
-        fetchBirthNakshatra(request),
-        fetchBirthChart(request),
-        fetchDasha(request),
-      ]);
-      setResult({ request, identity, chart, dasha });
-      void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
+      setResult(await lahiri.calculate(request));
+      setNow(Date.now());
+      if (!temporary) void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
     } catch (e) {
-      setError(e instanceof ApiError ? dict.ui.error : dict.ui.error);
+      setError(birthCalculationError(e, dict.ui));
     } finally {
       setLoading(false);
     }
@@ -223,8 +212,9 @@ export function HoroscopeReportClient() {
           <HoroscopeReportIcon className="text-3xl text-accent" />
           {dict.horoscopeReport.title}
         </h1>
-        <p className="mt-1 text-sm leading-relaxed opacity-80 sm:text-base">{dict.horoscopeReport.description}</p>
+        <p className="mt-1 text-sm leading-relaxed opacity-80 sm:text-base print:hidden">{dict.horoscopeReport.description}</p>
       </header>
+      <AcceptBirth apply={v=>{privatePeople.selectPerson(null);setTemporary(true);setResult(null);setBirthDate(v.date);setBirthTime(v.time);setLocation(v.place)}}/>
 
       <section
         data-testid="horoscope-report-controls"
@@ -238,6 +228,8 @@ export function HoroscopeReportClient() {
           <TargetDateTimeFields
             value={{ date: birthDate, time: birthTime }}
             onChange={(value) => {
+              setResult(null);
+              setError(null);
               setBirthDate(value.date);
               setBirthTime(value.time);
             }}
@@ -246,7 +238,7 @@ export function HoroscopeReportClient() {
           />
           <div>
             <p className="mb-2 text-sm opacity-70">{dict.ui.location}</p>
-            <LocationPicker value={location} onChange={setLocation} />
+            <LocationPicker value={location} onChange={place => { setResult(null); setError(null); setLocation(place); }} />
           </div>
           <button
             type="button"
@@ -281,6 +273,8 @@ export function HoroscopeReportClient() {
 
       {result && report && (
         <section data-testid="horoscope-report-result" className="flex flex-col gap-5 print:gap-4">
+          {location && <ContinueWith entry={{date:birthDate,time:birthTime,place:location}}/>}
+          <Overview key={JSON.stringify(result.request)} data={result} now={now}/>
           <div className="print:hidden rounded-xl border border-black/10 bg-white/30 p-4 dark:border-white/10 dark:bg-white/[.03]">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.horoscopeReport.actionsTitle}</h2>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -348,6 +342,17 @@ export function HoroscopeReportClient() {
             </p>
           </section>
 
+          <section aria-labelledby="reading-guide" className="rounded-xl border border-accent/25 bg-accent/5 p-4 print-avoid-break">
+            <h2 id="reading-guide" className="font-semibold">{dict.personalDay.reading}</h2>
+            <dl className="my-4 grid gap-4 text-sm leading-relaxed sm:grid-cols-3">
+              {[[report.nakshatra, dict.personalDay.moon],
+                [dict.horoscopeReport.chartTitle, dict.personalDay.houses],
+                [currentDasha ? translateEnum(dict, "horaPlanets", currentDasha.mahadasha.key) : dict.horoscopeReport.dashaTitle, dict.personalDay.periods]
+              ].map(([heading, text]) => <div key={text}><dt className="mb-1 font-semibold">{heading}</dt><dd>{text}</dd></div>)}
+            </dl>
+            <Link className="underline underline-offset-4 print:hidden" href={`/${locale}/methodology`}>{dict.personalDay.method}</Link>
+          </section>
+
           <section data-testid="horoscope-report-current-dasha" className="rounded-xl border border-black/10 bg-white/30 p-4 dark:border-white/10 dark:bg-white/[.03]">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.horoscopeReport.currentDashaTitle}</h2>
             {currentDasha ? (
@@ -360,14 +365,14 @@ export function HoroscopeReportClient() {
             )}
           </section>
 
-          <section data-testid="horoscope-report-chart" className="flex flex-col gap-3">
+          <section data-testid="horoscope-report-chart" className="flex flex-col gap-3 break-inside-avoid">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.horoscopeReport.chartTitle}</h2>
             <BirthChartChart chart={result.chart} />
           </section>
 
-          <section data-testid="horoscope-report-dasha" className="flex flex-col gap-3">
+          <section data-testid="horoscope-report-dasha" className="flex flex-col gap-3 print:hidden">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.horoscopeReport.dashaTitle}</h2>
-            <DashaTimeline periods={result.dasha.periods} />
+            <DashaTimeline periods={result.dasha.periods} day={civilDate(now,result.request.iana_tz)} />
           </section>
         </section>
       )}

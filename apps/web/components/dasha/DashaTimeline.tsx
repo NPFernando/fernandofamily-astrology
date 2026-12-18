@@ -23,7 +23,7 @@ function isCurrentPeriod(start: string, end: string, today: string) {
 // list of periods for a given birth. Same clientNow-via-interval technique
 // pancha-pakshi/BestWindows.tsx uses for its own "is this still open" check,
 // just ticked much less often since these spans are years, not minutes.
-export function DashaTimeline({ periods }: { periods: MahadashaPeriod[] }) {
+export function DashaTimeline({ periods,day }: { periods: MahadashaPeriod[];day?:string }) {
   const { dict, locale } = useLocale();
   const [clientToday, setClientToday] = useState(() => new Date().toISOString().slice(0, 10));
   useEffect(() => {
@@ -36,7 +36,7 @@ export function DashaTimeline({ periods }: { periods: MahadashaPeriod[] }) {
   // -- the row a viewer almost always wants open -- while letting them
   // collapse it or open another (null = user explicitly collapsed).
   const [expandedId, setExpandedId] = useState<string | null>(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = day ?? new Date().toISOString().slice(0, 10);
     const current = periods.find((p) => isCurrentPeriod(p.start_date, p.end_date, today));
     return current ? `${current.key}-${current.start_date}` : null;
   });
@@ -45,7 +45,7 @@ export function DashaTimeline({ periods }: { periods: MahadashaPeriod[] }) {
     <ul className="flex flex-col gap-2">
       {periods.map((period) => {
         const rowId = `${period.key}-${period.start_date}`;
-        const isCurrent = isCurrentPeriod(period.start_date, period.end_date, clientToday);
+        const isCurrent = isCurrentPeriod(period.start_date, period.end_date, day ?? clientToday);
         const isExpanded = expandedId === rowId;
         return (
           <li key={rowId} data-testid="dasha-period">
@@ -79,7 +79,7 @@ export function DashaTimeline({ periods }: { periods: MahadashaPeriod[] }) {
                 <p className="mb-2 text-xs font-semibold uppercase opacity-70">{dict.dasha.antardashaTitle}</p>
                 <ul className="flex flex-col gap-1">
                   {period.antardashas.map((antara) => {
-                    const antaraCurrent = isCurrentPeriod(antara.start_date, antara.end_date, clientToday);
+                    const antaraCurrent = isCurrentPeriod(antara.start_date, antara.end_date, day ?? clientToday);
                     return (
                       <li
                         key={`${antara.key}-${antara.start_date}`}

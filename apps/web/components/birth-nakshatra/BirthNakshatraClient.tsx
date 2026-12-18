@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ContinueWith } from "@/components/birth-chart/Transfer";
 import { useLocale } from "@/lib/locale-context";
 import { nakshatraName, translateEnum } from "@/lib/i18n";
 import {
-  ApiError,
+  birthCalculationError,
   fetchBirthNakshatra,
   type BirthNakshatraResponse,
 } from "@/lib/api-client";
@@ -26,6 +27,9 @@ import { usePrivatePeople } from "@/lib/use-private-people";
 import { PrivatePersonPicker } from "@/components/private-people/PrivatePersonPicker";
 import { PrivatePersonSaveButton } from "@/components/private-people/PrivatePersonSaveButton";
 
+// One-shot handoff across locale remounts. Never persist raw inputs.
+let draft: { birthDate: string; birthTime: string; location: LocationValue | null } | null = null;
+
 export function BirthNakshatraClient() {
   const { dict, locale } = useLocale();
   const router = useRouter();
@@ -37,7 +41,9 @@ export function BirthNakshatraClient() {
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
   const [location, setLocation] = useState<LocationValue | null>(null);
-  const [result, setResult] = useState<BirthNakshatraResponse | null>(null);
+  const inputs = JSON.stringify([birthDate, birthTime, location]);
+  const [answer, setAnswer] = useState<{ inputs: string; data: BirthNakshatraResponse } | null>(null);
+  const result = answer?.inputs === inputs ? answer.data : null;
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -54,13 +60,41 @@ export function BirthNakshatraClient() {
     setBirthDate(privatePeople.person.birth_date);
     setBirthTime(privatePeople.person.birth_time);
     setLocation(privatePeople.person.birthplace);
-    setResult(null);
+    setAnswer(null);
   }, [privatePeople.person]);
+
+  useEffect(() => {
+    if (draft) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- consume a pending language switch once.
+      setBirthDate(draft.birthDate);
+      setBirthTime(draft.birthTime);
+      setLocation(draft.location);
+      draft = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    function handoff() {
+      if (privatePeople.person) return;
+      const snapshot = { birthDate, birthTime, location };
+      draft = snapshot;
+      window.setTimeout(() => { if (draft === snapshot) draft = null; }, 10000);
+    }
+    window.addEventListener("ff:locale-change", handoff);
+    return () => window.removeEventListener("ff:locale-change", handoff);
+  }, [birthDate, birthTime, location, privatePeople.person]);
+
+  function clearResult() {
+    setAnswer(null);
+    setJustSaved(false);
+    setError(null);
+  }
 
   const canCalculate = birthDate !== "" && birthTime !== "" && location !== null;
 
   async function calculate() {
     if (!canCalculate) return;
+    clearResult();
     setLoading(true);
     setError(null);
     try {
@@ -72,9 +106,9 @@ export function BirthNakshatraClient() {
         longitude: location!.longitude,
         iana_tz: location!.iana_tz,
       });
-      setResult(data);
+      setAnswer({ inputs, data });
     } catch (e) {
-      setError(e instanceof ApiError ? dict.ui.error : dict.ui.error);
+      setError(birthCalculationError(e, dict.ui));
     } finally {
       setLoading(false);
     }
@@ -145,10 +179,12 @@ export function BirthNakshatraClient() {
           {dict.birthNakshatra.birthDetailsTitle}
         </h2>
         <div className="mt-4 flex flex-col gap-4">
+          <p className="text-sm leading-relaxed">{dict.landing.journeysBody}</p>
           <PrivatePersonPicker people={privatePeople.people} selectedId={privatePeople.selectedId} unlocked={privatePeople.unlocked} onSelect={privatePeople.selectPerson} onDelete={privatePeople.removePerson} />
           <TargetDateTimeFields
             value={{ date: birthDate, time: birthTime }}
             onChange={(value) => {
+              clearResult();
               setBirthDate(value.date);
               setBirthTime(value.time);
             }}
@@ -157,7 +193,7 @@ export function BirthNakshatraClient() {
           />
           <div>
             <p className="mb-2 text-sm opacity-70">{dict.ui.location}</p>
-            <LocationPicker value={location} onChange={setLocation} />
+            <LocationPicker value={location} onChange={(next) => { clearResult(); setLocation(next); }} />
           </div>
           <button
             type="button"
@@ -192,6 +228,7 @@ export function BirthNakshatraClient() {
 
       {result && (
         <section data-testid="birth-nakshatra-result" className="flex flex-col gap-5">
+            {location && <ContinueWith entry={{date:birthDate,time:birthTime,place:location}}/>}
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             <ResultCard title={dict.birthNakshatra.nakshatra}>
               <p className="text-lg font-semibold">

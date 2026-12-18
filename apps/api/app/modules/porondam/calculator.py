@@ -7,7 +7,7 @@ from datetime import time as time_type
 from zoneinfo import ZoneInfo
 
 from app.modules.pancha_pakshi import adapter as pp_adapter
-from app.modules.pancha_pakshi.calculator import resolve_utc_offset_hours
+from app.modules.pancha_pakshi.calculator import birth_offset_hours
 from app.modules.pancha_pakshi.models import Location
 from app.modules.panchanga import repository as panchanga_repository
 from app.modules.porondam import repository
@@ -84,7 +84,7 @@ def resolve_party(
     """Same birth-resolution pattern as birth_nakshatra.service — reuses
     the already-correct nakshatra/rashi resolution, no new ephemeris logic."""
     pp_adapter.ensure_ayanamsa()
-    offset_hours = resolve_utc_offset_hours(birth_date, tz)
+    offset_hours = birth_offset_hours(birth_date, birth_time, tz)
     place = pp_adapter.place(location_name, latitude, longitude, offset_hours)
     jd = pp_adapter.julian_day_number(
         pp_adapter.date(birth_date.year, birth_date.month, birth_date.day),

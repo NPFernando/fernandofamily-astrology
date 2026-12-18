@@ -11,7 +11,7 @@ export function PrivatePersonPicker({ people, selectedId, unlocked, onSelect, on
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="private-person-picker">
       <label className="text-sm font-medium" htmlFor={selectId}>{dict.ui.privatePersonPickerLabel}</label>
-      <select id={selectId} value={selectedId ?? ""} onChange={(event) => onSelect(event.target.value || null)} disabled={!unlocked || people.length === 0} className="min-w-44 rounded-lg border border-black/15 bg-white/70 px-3 py-2 text-sm dark:border-white/15 dark:bg-white/[.06]">
+      <select id={selectId} value={selectedId ?? ""} onChange={(event) => onSelect(event.target.value || null)} disabled={!unlocked || people.length === 0} className="min-w-0 max-w-full sm:min-w-44 rounded-lg border border-black/15 bg-white/70 px-3 py-2 text-sm dark:border-white/15 dark:bg-white/[.06]">
         <option value="">{dict.ui.temporaryDetails}</option>
         {people.map((person) => <option key={person.id} value={person.id}>{person.label}</option>)}
       </select>

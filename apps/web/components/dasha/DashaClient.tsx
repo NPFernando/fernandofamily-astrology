@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale } from "@/lib/locale-context";
-import { ApiError, fetchDasha, type DashaTimeline as DashaTimelineData } from "@/lib/api-client";
+import { birthCalculationError, fetchDasha, type DashaTimeline as DashaTimelineData } from "@/lib/api-client";
 import {
   DEFAULT_LOCATION,
   LocationPicker,
@@ -75,7 +75,7 @@ export function DashaClient() {
       setResult(data);
       void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
     } catch (e) {
-      setError(e instanceof ApiError ? dict.ui.error : dict.ui.error);
+      setError(birthCalculationError(e, dict.ui));
     } finally {
       setLoading(false);
     }

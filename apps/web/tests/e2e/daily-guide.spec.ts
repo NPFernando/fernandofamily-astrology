@@ -71,7 +71,7 @@ for (const locale of ["en", "si"] as const) {
     await expect(page.locator('[data-testid="daily-guide-panchanga"]')).toBeVisible();
     await expect(page.locator('[data-testid="daily-guide-sun-moon"]')).toBeVisible();
     await expect(page.locator('[data-testid="daily-guide-avoid-times"]').getByText(dict.panchanga.rahuKala)).toBeVisible();
-    await expect(page.getByText(dict.panchanga.nakshatra).first()).toBeVisible();
+    await expect(page.getByTestId("daily-guide-panchanga").getByText(dict.panchanga.nakshatra, { exact: true })).toBeVisible();
     await expect(page.getByText(dict.dailyGuide.timeline.title)).toBeVisible();
     watcher.assertClean();
   });
@@ -250,6 +250,7 @@ test("daily guide: landing card, nav link, and sitemap are present", async ({ pa
   await expect(
     page.getByRole("link", { name: new RegExp(DICTS.en.features.dailyGuide.title) }).first(),
   ).toBeVisible();
+  await page.locator('details[data-group="today"] summary').click();
   await page.getByRole("link", { name: DICTS.en.nav.dailyGuide }).first().click();
   await expect(page).toHaveURL(/\/en\/daily-guide$/);
   await waitForDailyGuide(page, "en");

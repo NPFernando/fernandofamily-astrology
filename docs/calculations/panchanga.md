@@ -1,5 +1,10 @@
 # Daily Panchanga
 
+For Asia/Colombo the published Poya calendar takes precedence from
+1 January 2021 through 13 December 2027. The astronomical comparison
+below describes the fallback and is tested independently of this lookup.
+See [reference checks](accuracy.md).
+
 ## Elements
 
 `POST /api/v1/panchanga/daily` returns the five traditional panchanga

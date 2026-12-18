@@ -1,11 +1,41 @@
 {
+  "personalDay": {
+    "title": "My day in Colombo",
+    "hint": "Choose a saved profile to see its traditional timings. To add one, calculate your birth star and select Save as profile.",
+    "choose": "Choose a profile",
+    "rename": "Rename",
+    "create": "Find my birth star",
+    "save": "Save",
+    "cancel": "Cancel",
+    "windows": "Top favourable periods from sunrise to the next sunrise, in Sri Lanka time. These may include earlier hours.",
+    "skip": "Skip to content",
+    "reading": "How to read your report",
+    "moon": "The Moon’s position at birth determines your Nakshatra and its quarter (Pada). Your Moon sign uses a wider division of the same sky.",
+    "houses": "The ascendant marks the sign rising at your birthplace. Read the houses from there. A small change in birth time can shift the ascendant near a boundary.",
+    "periods": "The Mahadasha is the longer period. The Antardasha is a shorter period inside it. Compare their dates below. These traditional cycles do not guarantee events.",
+    "method": "Explore the calculation method"
+  },
   "platform": {
     "name": "Fernando Family Astrology",
     "tagline": "Traditional astrology tools, calculated precisely."
   },
+  "overview": {
+    "today": "Today",
+    "charts": "My horoscope",
+    "planning": "Planning",
+    "matching": "Compatibility",
+    "learn": "Learn",
+    "colombo": "Today in Colombo",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset",
+    "star": "Nakshatra at sunrise",
+    "rahu": "Rahu Kalam",
+    "times": "View favourable times",
+    "unavailable": "Daily summary unavailable"
+  },
   "landing": {
     "journeysTitle": "Start with what you need today",
-    "journeysBody": "Choose a simple path, then keep exploring every tool below. Your private details stay on this device unless you explicitly use an account feature.",
+    "journeysBody": "Calculations send the details you enter to our server for processing. You choose whether to save a profile.",
     "todayTitle": "Plan today",
     "todayBody": "See the daily guide, Panchanga context and favourable windows.",
     "personTitle": "Understand a birth profile",
@@ -303,6 +333,8 @@
     }
   },
   "ui": {
+    "skippedBirthTime": "Clocks moved forward at this location and skipped this time. Check the recorded date, time and birthplace.",
+    "repeatedBirthTime": "Clocks moved back and this time occurred twice. The recorded time alone cannot identify which occurrence was meant.",
     "house": "House",
     "rashi": "Rashi",
     "occupants": "Occupants",
@@ -694,16 +726,26 @@
       "repoLinkLabel": "View full licensing details and source code"
     },
     "methodology": {
+      "comparisonTitle": "Checking historical birth charts",
+      "manuscriptTitle": "Sri Lankan palm-leaf horoscopes",
+      "clockTitle": "Could a different clock or ayanamsa explain this?",
+      "clockFinding": "We compared three clock settings and six ayanamsas (starting points for the sidereal zodiac). None reproduced both Sagittarius rising and Ardra at 08:41. At the estimated location, Lahiri first gives both at 09:18 Sri Lankan civil time. This is a sensitivity check, not a corrected birth time.",
+      "starFinding": "All six calculations place the end of Dhanishta on 28 January 1952, before the recorded date. We could not identify the original almanac tables, so both discrepancies remain open.",
+      "timedCharts": "One 2001 chart agrees on Ardra and a Gemini Moon. The rising sign appears to be Sagittarius, while the engine gives Scorpio. Four planetary signs in a damaged 1975 chart appear to agree.",
+      "undatedTimes": "Two other records lack a confirmed birth time. The 1952 catalogue entry differs from our calculations. The 1927 date spans two Nakshatras.",
+      "manuscriptLink": "View the four archive records and calculations",
+      "comparison": "We compared 100 published AstroSage charts from 1802 to 1967, covering all 27 Nakshatras. Using each chart’s stated time offset, the birth star, Pada and Moon sign matched in every case. This checks the calculations. It cannot confirm recorded birth times or predictions.",
+      "comparisonOffset": "For example, 10:00 on 8 January 1899 at UTC+05:30 gives Vishakha, Pada 4. The same clock reading in historical Colombo (UTC+05:19:32) gives Anuradha, Pada 1. Check which time standard an old record uses.",
       "title": "Methodology",
       "sunriseDay": "A Pancha Pakshi day runs from sunrise to the next sunrise, not from midnight to midnight. Sunrise, sunset, and the following sunrise are calculated precisely for your exact latitude, longitude, and timezone.",
       "birdMapping": "Your birth bird is derived from your birth Nakshatra and Paksha (waxing or waning moon), following the traditional five-bird mapping, or can be selected directly if your birth details aren't known.",
-      "periods": "Each day is divided into 10 major periods (5 during the day, 5 at night) and 50 detailed sub-periods (5 within each major period), sourced from the pinned calculation engine's reference data — never invented or manually entered.",
-      "timezones": "All calculations use IANA timezones and account for daylight-saving transitions on the specific date requested.",
+      "periods": "The timetable has five daytime and five nighttime periods. Each has five sub-periods. Timing follows PyJHora 4.8.7. Other published tables can give different durations for the same activities.",
+      "timezones": "Birth charts and birth birds use the local time at birth, including historical clock changes. A birth before sunrise keeps its actual date. Only the daily timetable rolls back to the previous sunrise.",
       "limitations": "This is a traditional system provided for cultural and informational purposes; see the disclaimer for its limits. Activity guidance explains common traditional usage of the five activities and effect levels; the actual effect and rating still come from the pinned source table.",
       "panchangaHeading": "Daily Panchanga",
       "panchangaAyanamsa": "Sidereal positions for tithi, nakshatra, yoga, karana, and the other panchanga elements use the Lahiri ayanamsa, the same one Pancha Pakshi's schedules already rely on. This was checked against Sri Lanka's own officially published New Year (Aluth Avurudu) dawn moment across three recent years, matching to within about a minute each time. Different published almanacs sometimes use a slightly different ayanamsa, which can shift an element's end time by a few minutes — a known difference between traditions, not an error.",
-      "panchangaPoyaRule": "Sinhala Poya (full-moon) days and the Poya-cycle month names are computed astronomically, then checked against all 73 officially gazetted Sri Lankan Poya days from 2021 to 2026 — the computed rule matches every one of them.",
-      "panchangaDivergence": "One date, 30 May 2026, is a documented exception: that year's official gazette names the Poya differently from what this engine computes, because of a difference in how each treats that year's extra intercalary month. See the technical calculation notes for detail.",
+      "panchangaPoyaRule": "For Asia/Colombo, the calendar uses 85 published Sri Lankan Poya dates and names from January 2021 through 13 December 2027. Other dates and time zones use the astronomical estimate.",
+      "panchangaDivergence": "The official names for 3 July and 1 August 2023 and 30 May 2026 differ from the lunar calculation. The Sri Lankan calendar follows the published names. Birth calculations use the recorded local time. Skipped or repeated times cannot be resolved uniquely.",
       "historicalDates": "Historical dates are supported back to 1200 CE using the same pinned ephemeris data. Two conventions apply to old dates, both standard astronomical practice: dates are interpreted in the proleptic Gregorian calendar (a date transcribed from a Julian-calendar source must be converted first), and for times before standardized time zones the location's local mean time is used, as recorded in the IANA time zone database — for Colombo in 1750 that is +5:19:24 rather than the modern +5:30.",
       "sourceLinkLabel": "Read the full calculation methodology in the source repository"
     }

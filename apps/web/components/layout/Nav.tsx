@@ -44,9 +44,17 @@ export function Nav() {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
+  const groups = {
+    today: ["daily-guide", "pancha-pakshi", "panchanga"],
+    charts: ["birth-nakshatra", "birth-chart", "divisional-charts", "dasha", "horoscope-report"],
+    planning: ["moon-calendar", "muhurta", "family-almanac"],
+    matching: ["compatibility", "porondam"],
+    learn: ["about", "methodology"],
+  };
+
   return (
     <header data-app-shell className="border-b border-black/10 dark:border-white/10">
-      <nav className="mx-auto grid max-w-6xl gap-3 px-4 py-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center">
+      <nav className="mx-auto grid max-w-6xl gap-3 px-4 py-3 sm:grid-cols-[1fr_auto] sm:items-center">
         <Link
           href={`/${locale}`}
           aria-current={pathname === `/${locale}` ? "page" : undefined}
@@ -55,24 +63,41 @@ export function Nav() {
           {dict.platform.name}
         </Link>
         <div
-          className="relative z-10 -mx-1 flex min-w-0 snap-x items-center gap-2 overflow-x-auto px-1 pb-1 text-sm md:mx-0 md:justify-start md:pb-0"
+          className="relative z-30 order-last flex flex-wrap gap-1 border-t border-black/10 pt-2 sm:col-span-2 dark:border-white/10"
           aria-label={dict.ui.pageNavigation}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              event.currentTarget.querySelector("details[open]")?.removeAttribute("open");
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              const menu = event.currentTarget.querySelector("details[open]");
+              menu?.removeAttribute("open");
+              menu?.querySelector("summary")?.focus();
+            }
+          }}
         >
-          {links.map((link) => {
-            const active = isActive(link.href);
+          {(Object.keys(groups) as (keyof typeof groups)[]).map((group) => {
+            const items = links.filter(link => groups[group].includes(link.href.slice(4)));
+            if (!items.length) return null;
+            const active = items.find(link => isActive(link.href));
             return (
-              <Link
-                key={link.href}
-              href={link.href}
-              aria-current={active ? "page" : undefined}
-                className={`relative z-10 flex-none snap-start whitespace-nowrap rounded-full border px-3 py-1.5 leading-none transition ${
-                  active
-                    ? "border-accent bg-accent/10 font-semibold text-accent"
-                    : "border-transparent opacity-80 hover:border-black/10 hover:opacity-100 dark:hover:border-white/15"
-                }`}
-              >
-                {link.label}
-              </Link>
+              <details key={group} name="tools" data-group={group} className="lg:relative">
+                <summary className={`cursor-pointer rounded-xl px-3 py-2 text-sm font-medium hover:bg-accent/10 ${active ? "bg-accent/10 text-accent" : ""}`}>
+                  {dict.overview[group]}
+                </summary>
+                <div className="absolute inset-x-0 top-full mt-1 grid rounded-xl border border-black/10 bg-background p-2 shadow-xl lg:right-auto lg:w-56 dark:border-white/20">
+                  {items.map(link => (
+                    <Link key={link.href} href={link.href}
+                      onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")}
+                      aria-current={isActive(link.href) ? "page" : undefined}
+                      className="rounded-lg px-3 py-3 text-sm hover:bg-accent/10 aria-[current]:text-accent">
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
             );
           })}
         </div>

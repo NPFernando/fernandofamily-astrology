@@ -14,12 +14,17 @@ from app.modules.pancha_pakshi import adapter
 with (Path(__file__).parent / "fixtures/historical_moons.csv").open(encoding="utf-8") as file:
     CHARTS = list(csv.DictReader(file))
 
-SIGNS = "Aries Taurus Gemini Cancer Leo Virgo Libra Scorpion Sagittarius Capricorn Aquarius Pisces".split()
-STARS = (
-    "Ashvini Bharani Krittika Rohini Mrigasira Ardra Punarvasu Pashyami Ashlesha "
-    "Magha Purvaphalgini Uttaraphal Hasta Chitra Swati Vishakha Anuradha Jyeshtha "
-    "Mula Purvashadha Uttarashadha Sravana Dhanishta Satabhisa Purvabhadra Uttarabhadra Revati"
-).split()
+SIGNS = [
+    "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+    "Libra", "Scorpion", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
+]
+STARS = [
+    "Ashvini", "Bharani", "Krittika", "Rohini", "Mrigasira", "Ardra",
+    "Punarvasu", "Pashyami", "Ashlesha", "Magha", "Purvaphalgini", "Uttaraphal",
+    "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha",
+    "Mula", "Purvashadha", "Uttarashadha", "Sravana", "Dhanishta", "Satabhisa",
+    "Purvabhadra", "Uttarabhadra", "Revati",
+]
 client = TestClient(app)
 
 
@@ -46,11 +51,11 @@ def request_for(row, local=False):
     moment = datetime.fromisoformat(row["date"] + "T" + row["time"])
     if not local:
         moment -= timedelta(minutes=int(row["offset_minutes"]))
-    return dict(
-        birth_date=str(moment.date()), birth_time=str(moment.time()),
-        location_name="Reference", iana_tz="Asia/Colombo" if local else "UTC",
-        latitude=float(row["latitude"]), longitude=float(row["longitude"]),
-    )
+    return {
+        "birth_date": str(moment.date()), "birth_time": str(moment.time()),
+        "location_name": "Reference", "iana_tz": "Asia/Colombo" if local else "UTC",
+        "latitude": float(row["latitude"]), "longitude": float(row["longitude"]),
+    }
 
 
 def post(route, body):

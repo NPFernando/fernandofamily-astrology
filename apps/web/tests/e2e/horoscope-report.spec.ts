@@ -29,6 +29,9 @@ for (const locale of ["en", "si"] as const) {
       dict.horoscopeReport.currentMahadasha,
     );
     await expect(page.locator('[data-testid="dasha-period"]')).toHaveCount(9);
+    await expect(page.getByRole("heading", { name: dict.personalDay.reading })).toBeVisible();
+    await page.locator('input[type="time"]').fill("13:15:00");
+    await expect(page.getByTestId("horoscope-report-summary")).toHaveCount(0);
     watcher.assertClean();
   });
 }
@@ -88,6 +91,7 @@ test("horoscope report: landing card, nav link, and sitemap are present", async 
   await expect(
     page.getByRole("link", { name: new RegExp(DICTS.en.features.horoscopeReport.title) }).first(),
   ).toBeVisible();
+  await page.locator('details[data-group="charts"] summary').click();
   await page.getByRole("link", { name: DICTS.en.nav.horoscopeReport }).first().click();
   await expect(page).toHaveURL(/\/en\/horoscope-report$/);
 

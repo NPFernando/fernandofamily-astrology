@@ -15,12 +15,12 @@
     "e2e:isolated": "bash scripts/e2e-isolated.sh"
   },
   "dependencies": {
-    "next": "16.3.5",
+    "next": "16.5.2",
     "next-auth": "5.0.0-beta.32",
     "pg": "^8.22.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "tz-lookup": "^6.1.25",
     "web-push": "^3.6.7"
   },
@@ -35,7 +35,7 @@
     "@types/tz-lookup": "^6.1.2",
     "@types/web-push": "^3.6.4",
     "eslint": "^9",
-    "eslint-config-next": "16.3.5",
+    "eslint-config-next": "16.5.2",
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4",
     "typescript": "^5"

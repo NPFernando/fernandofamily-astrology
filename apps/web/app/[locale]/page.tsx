@@ -1,3 +1,4 @@
+import { Today } from "@/components/layout/Today";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -47,13 +48,13 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   };
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-7">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="relative min-h-[23rem] overflow-hidden rounded-2xl px-6 py-16 text-center sm:min-h-[28rem] sm:px-10 lg:text-left">
+      <section className="relative min-h-[16rem] overflow-hidden rounded-2xl px-6 py-10 text-center sm:min-h-[19rem] sm:px-10 lg:text-left">
         <Image
           src={LANDING_POSTER}
           alt=""
@@ -72,14 +73,14 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </div>
         <div
           aria-hidden
-          className="relative mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:justify-start"
+          className="relative mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-4 lg:justify-start"
         >
           {BIRD_ORDER.map((bird) => {
             const Icon = BIRD_ICONS[bird];
             return (
               <span
                 key={bird}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/20 backdrop-blur-sm sm:h-14 sm:w-14"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/20 backdrop-blur-sm sm:h-14 sm:w-14"
               >
                 <Icon className="text-2xl sm:text-3xl" />
               </span>
@@ -87,6 +88,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           })}
         </div>
       </section>
+
+      <Today />
 
       <section aria-labelledby="journeys-title" className="rounded-2xl border border-accent/25 bg-accent/[.06] p-5 sm:p-6">
         <h2 id="journeys-title" className="text-xl font-bold sm:text-2xl">{dict.landing.journeysTitle}</h2>
@@ -97,7 +100,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             { key: "person", href: "/birth-nakshatra", icon: "birth-nakshatra" as const, title: dict.landing.personTitle, body: dict.landing.personBody },
             { key: "family", href: "/family-almanac", icon: "family-almanac" as const, title: dict.landing.familyTitle, body: dict.landing.familyBody },
           ].map((journey) => (
-            <Link
+            <Link prefetch={false}
               key={journey.key}
               href={`/${locale}${journey.href}`}
               className="rounded-xl border border-black/10 bg-background/65 p-4 transition hover:border-accent/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-white/10"
@@ -110,11 +113,11 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </div>
       </section>
 
-      <section aria-label={dict.ui.availableTools} className="grid auto-rows-fr gap-4 sm:grid-cols-2">
+      <section aria-label={dict.ui.availableTools} className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((f) => {
           const visual = isFeatureVisualId(f.icon) ? f.icon : null;
           return (
-            <Link
+            <Link prefetch={false}
               key={f.id}
               href={`/${locale}${f.route}`}
               className="group flex h-full flex-col overflow-hidden rounded-lg border border-black/10 bg-white/30 shadow-sm transition hover:border-accent/50 hover:shadow-md motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/[.03] dark:focus-visible:ring-offset-background"
@@ -145,16 +148,16 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
       <section className="rounded-lg border border-black/10 bg-white/25 p-4 text-sm opacity-80 dark:border-white/10 dark:bg-white/[.03]">
         <p>{dict.disclaimer.text}</p>
-        <Link href={`/${locale}/disclaimer`} className="mt-1 inline-block underline">
+        <Link prefetch={false} href={`/${locale}/disclaimer`} className="mt-1 inline-block underline">
           {dict.nav.disclaimer}
         </Link>
       </section>
 
       <section className="flex flex-wrap gap-4 text-sm">
-        <Link href={`/${locale}/methodology`} className="underline">
+        <Link prefetch={false} href={`/${locale}/methodology`} className="underline">
           {dict.nav.methodology}
         </Link>
-        <Link href={`/${locale}/licensing`} className="underline">
+        <Link prefetch={false} href={`/${locale}/licensing`} className="underline">
           {dict.nav.licensing}
         </Link>
       </section>

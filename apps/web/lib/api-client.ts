@@ -720,6 +720,18 @@ export class ApiError extends Error {
   }
 }
 
+export function birthCalculationError(
+  error: unknown,
+  ui: { error: string; skippedBirthTime: string; repeatedBirthTime: string },
+): string {
+  if (error instanceof ApiError && error.status === 422 && error.body &&
+      typeof error.body === "object" && "message" in error.body) {
+    if (error.body.message === "nonexistent_birth_time") return ui.skippedBirthTime;
+    if (error.body.message === "ambiguous_birth_time") return ui.repeatedBirthTime;
+  }
+  return ui.error;
+}
+
 async function postJson<TResponse>(path: string, body: unknown): Promise<TResponse> {
   const { data } = await postJsonWithMeta<TResponse>(path, body);
   return data;

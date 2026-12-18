@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = join(import.meta.dirname, "..");
 const source = readFileSync(join(root, "lib/privacy-vault-telemetry.ts"), "utf8");
 const route = readFileSync(join(root, "app/api/internal/privacy-vault-telemetry/route.ts"), "utf8");
 const failures = [];

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale } from "@/lib/locale-context";
-import { ApiError, fetchBirthChart, type BirthChart as BirthChartData } from "@/lib/api-client";
+import { birthCalculationError, fetchBirthChart, type BirthChart as BirthChartData } from "@/lib/api-client";
 import {
   DEFAULT_LOCATION,
   LocationPicker,
@@ -77,7 +77,7 @@ export function BirthChartClient() {
       setResult(data);
       void saveRecentBirthDetails({ birth_date: birthDate, birth_time: normalizedTime });
     } catch (e) {
-      setError(e instanceof ApiError ? dict.ui.error : dict.ui.error);
+      setError(birthCalculationError(e, dict.ui));
     } finally {
       setLoading(false);
     }

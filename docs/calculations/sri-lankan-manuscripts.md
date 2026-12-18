@@ -1,5 +1,17 @@
 # Sri Lankan palm-leaf horoscopes
 
+## Additional date-only comparisons
+
+The [1962 manuscript](https://eap.bl.uk/archive-file/EAP1260-17-1) and [1982 manuscript](https://eap.bl.uk/archive-file/EAP1260-24-1) have catalogue dates but no reliably transcribed birth time here. We inspected the opening scans. No match is claimed. At UTC+05:30 on 16 January 1962, Krittika becomes Rohini at the first whole minutes 11:18 (Lahiri), 08:38 (Raman) and 11:07 (Krishnamurti). On 2 September 1982, Dhanishta becomes Shatabhisha at 22:13, 19:27 and 22:02 respectively. Run `python scripts/archive_dates.py` from apps/api for the geocentric Swiss Ephemeris Moshier calculation. These are comparisons of zero points, not changes to the live engine.
+
+The [Sri Lanka National Virtual Union Catalogue](https://unioncatalogue.dlp.gov.lk/Record/nlib.207210) records a Sinhala Panchanga Grahasphuta Litha for 2018. A catalogue entry does not provide the daily numerical tables. For Tamil Vakya and Thirukanitha practice see the references below. We have no verified edition for either birth, so the application keeps the historical uncertainty explicit.
+
+## Reading conventions
+
+In the optional interpretation guide the 108 equal quarters run through 12 Navamsa signs nine times, beginning at Aries. See [Brihat Parashara Hora Sastra, divisions of signs](https://storage.yandexcloud.net/j108/library/hr6fkynz/Maharishi_Parashara_-_Brihat_Parasara_Hora_Sastra_%28Vol._1%29.pdf#page=71). The guide uses whole-sign houses. Sign dignity is a limited traditional classification for the seven visible planets. Nodes receive no dignity rating. Symbolic themes are editorial summaries, not empirical predictions.
+
+## Original four sources
+
 Four Tamil manuscripts in the [British Library Endangered Archives Programme](https://eap.bl.uk/project/EAP1260). Canvas numbers count images starting at one. These are provisional readings of handwritten sources. The catalogue and original are distinct evidence. No names or images are reproduced.
 
 The API uses Asia/Colombo on the date in question. Coordinates below are regional proxies for comparison. Collection location alone cannot establish birthplace. For charts with no reliably read time we sampled each hour and 23:59:59 local time. Samples cannot establish a birth Nakshatra.

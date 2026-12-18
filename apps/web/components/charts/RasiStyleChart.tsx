@@ -83,6 +83,7 @@ export function RasiStyleChart({
   showHouseNumbers = false,
   showDegrees = false,
   overlays,
+  changed,
 }: {
   chart: RasiStyleChartData;
   ascendantLabel: string;
@@ -90,6 +91,7 @@ export function RasiStyleChart({
   showHouseNumbers?: boolean;
   showDegrees?: boolean;
   overlays?: RasiChartOverlayPoint[];
+  changed?: string[];
 }) {
   const { dict } = useLocale();
 
@@ -148,7 +150,7 @@ export function RasiStyleChart({
           aria-hidden="true"
           data-testid={`${testIdPrefix}-cell-${rashiKey}`}
           className="absolute flex max-w-[30%] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 text-center text-[10px] leading-tight sm:text-xs"
-          style={{ left: `${labelX}%`, top: `${labelY}%` }}
+          style={{ left: `${labelX}%`, top: `${labelY}%`, background: changed?.includes(rashiKey) ? "rgba(234, 163, 30, .24)" : undefined }}
         >
           {showHouseNumbers && <span className="text-[9px] font-semibold opacity-70">{house}</span>}
           <span className="font-medium opacity-70">{translateEnum(dict, "rashis", rashiKey)}</span>

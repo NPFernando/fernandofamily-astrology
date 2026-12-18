@@ -1,4 +1,5 @@
 import { Today } from "@/components/layout/Today";
+import { ToolDirectory } from "@/components/layout/ToolDirectory";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -89,6 +90,10 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </div>
       </section>
 
+      <div className="grid grid-cols-2 gap-3">
+        <Link className="rounded-xl bg-accent p-3 text-center font-semibold text-white" href={`/${locale}/birth-chart`}>{dict.sensitivity.title}</Link>
+        <Link className="rounded-xl border border-accent p-3 text-center font-semibold text-accent" href={`/${locale}/horoscope-report`}>{locale==="en"?"My horoscope":"මගේ කේන්දරය"}</Link>
+      </div>
       <Today />
 
       <section aria-labelledby="journeys-title" className="rounded-2xl border border-accent/25 bg-accent/[.06] p-5 sm:p-6">
@@ -113,7 +118,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </div>
       </section>
 
-      <section aria-label={dict.ui.availableTools} className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ToolDirectory>
         {features.map((f) => {
           const visual = isFeatureVisualId(f.icon) ? f.icon : null;
           return (
@@ -123,7 +128,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               className="group flex h-full flex-col overflow-hidden rounded-lg border border-black/10 bg-white/30 shadow-sm transition hover:border-accent/50 hover:shadow-md motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/[.03] dark:focus-visible:ring-offset-background"
             >
               {visual && (
-                <div className="relative aspect-[16/7] overflow-hidden bg-gradient-to-br from-slate-950 to-amber-950 shadow-inner">
+                <div className="relative hidden aspect-[16/7] overflow-hidden bg-gradient-to-br from-slate-950 to-amber-950 shadow-inner sm:block">
                   <Image
                     src={FEATURE_POSTERS[visual]}
                     alt=""
@@ -134,17 +139,17 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/5 ring-1 ring-inset ring-black/15 dark:ring-white/10" />
                 </div>
               )}
-              <div className="flex flex-1 flex-col p-5">
+              <div className="flex flex-1 flex-col p-3 pr-12 sm:p-5">
                 <h2 className="flex items-center gap-3 text-lg font-semibold leading-snug text-accent sm:text-xl">
                   {visual && <FeatureIcon feature={visual} className="shrink-0 text-2xl" />}
                   {resolveKey(dict, f.titleKey)}
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed opacity-80">{resolveKey(dict, f.descriptionKey)}</p>
+                <p className="mt-3 hidden text-sm leading-relaxed opacity-80 sm:block">{resolveKey(dict, f.descriptionKey)}</p>
               </div>
             </Link>
           );
         })}
-      </section>
+      </ToolDirectory>
 
       <section className="rounded-lg border border-black/10 bg-white/25 p-4 text-sm opacity-80 dark:border-white/10 dark:bg-white/[.03]">
         <p>{dict.disclaimer.text}</p>

@@ -1,3 +1,4 @@
+import { ArchiveMethods } from "@/components/birth-chart/ArchiveMethods";
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n";
 import { localizedPageMetadata, resolveLocale } from "@/lib/page-metadata";
@@ -51,6 +52,7 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
           {m.manuscriptLink}
         </a>
       </section>
+      <ArchiveMethods />
       <a
         href={`${PUBLIC_REPOSITORY_URL}/tree/${revision}/docs/calculations`}
         target="_blank"

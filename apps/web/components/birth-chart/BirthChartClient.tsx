@@ -13,6 +13,7 @@ import { TargetDateTimeFields } from "@/components/pancha-pakshi/TargetDateTimeF
 import { BirthChartIcon } from "@/components/icons/features";
 import { BirthChartChart } from "@/components/birth-chart/BirthChartChart";
 import { BirthSensitivity } from "./BirthSensitivity";
+import { AcceptBirth, ContinueWith } from "./Transfer";
 import { YogataraTable } from "@/components/birth-chart/YogataraTable";
 import { useRecentBirthDetails } from "@/lib/recent-birth-details";
 import { ResultExplanation } from "@/components/ui/ResultExplanation";
@@ -94,6 +95,7 @@ export function BirthChartClient() {
         <p className="mt-1 text-sm leading-relaxed opacity-80 sm:text-base">{dict.birthChart.description}</p>
         <p className="mt-2 text-sm font-medium">{dict.sensitivity.intro}</p>
       </header>
+      <AcceptBirth apply={v=>{setResult(null);setBirthDate(v.date);setBirthTime(v.time);setLocation(v.place)}}/>
 
       <section
         data-testid="birth-chart-controls"
@@ -168,6 +170,7 @@ export function BirthChartClient() {
         result.location.latitude === location.latitude && result.location.longitude === location.longitude &&
         result.location.iana_tz === location.iana_tz && (
         <section data-testid="birth-chart-result" className="flex flex-col gap-3">
+          <ContinueWith entry={{date:birthDate,time:birthTime,place:location}}/>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.birthChart.chartTitle}</h2>
             <button

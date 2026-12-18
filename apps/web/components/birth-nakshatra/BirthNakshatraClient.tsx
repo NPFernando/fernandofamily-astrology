@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ContinueWith } from "@/components/birth-chart/Transfer";
 import { useLocale } from "@/lib/locale-context";
 import { nakshatraName, translateEnum } from "@/lib/i18n";
 import {
@@ -227,6 +228,7 @@ export function BirthNakshatraClient() {
 
       {result && (
         <section data-testid="birth-nakshatra-result" className="flex flex-col gap-5">
+            {location && <ContinueWith entry={{date:birthDate,time:birthTime,place:location}}/>}
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             <ResultCard title={dict.birthNakshatra.nakshatra}>
               <p className="text-lg font-semibold">

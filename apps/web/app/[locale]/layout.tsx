@@ -1,3 +1,5 @@
+import { ToolDock } from "@/components/layout/ToolDirectory";
+import { TransferProvider } from "@/components/birth-chart/Transfer";
 import type { Metadata } from "next";
 import { Inter, Noto_Sans_Sinhala } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -103,7 +105,10 @@ export default async function LocaleLayout({
               <CommandPalette />
               <ServiceWorkerRegister />
               <FeatureMasthead />
-              <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+              <TransferProvider>
+                <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+                <ToolDock />
+              </TransferProvider>
               <Footer />
             </LocalVaultProvider>
           </LocaleProvider>

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AcceptBirth, ContinueWith } from "@/components/birth-chart/Transfer";
+import { Overview } from "./Overview";
 import { useLocale } from "@/lib/locale-context";
 import { nakshatraName, translateEnum } from "@/lib/i18n";
 import {
@@ -232,6 +234,7 @@ export function HoroscopeReportClient() {
         </h1>
         <p className="mt-1 text-sm leading-relaxed opacity-80 sm:text-base">{dict.horoscopeReport.description}</p>
       </header>
+      <AcceptBirth apply={v=>{setResult(null);setBirthDate(v.date);setBirthTime(v.time);setLocation(v.place)}}/>
 
       <section
         data-testid="horoscope-report-controls"
@@ -290,6 +293,8 @@ export function HoroscopeReportClient() {
 
       {result && report && (
         <section data-testid="horoscope-report-result" className="flex flex-col gap-5 print:gap-4">
+          {location && <ContinueWith entry={{date:birthDate,time:birthTime,place:location}}/>}
+          <Overview key={JSON.stringify(result.request)} data={result}/>
           <div className="print:hidden rounded-xl border border-black/10 bg-white/30 p-4 dark:border-white/10 dark:bg-white/[.03]">
             <h2 className="text-sm font-semibold uppercase text-accent">{dict.horoscopeReport.actionsTitle}</h2>
             <div className="mt-3 flex flex-wrap gap-2">

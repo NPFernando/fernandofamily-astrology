@@ -728,6 +728,9 @@
     "methodology": {
       "comparisonTitle": "Checking historical birth charts",
       "manuscriptTitle": "Sri Lankan palm-leaf horoscopes",
+      "clockTitle": "Could a different clock or ayanamsa explain this?",
+      "clockFinding": "We compared three clock settings and six ayanamsas (starting points for the sidereal zodiac). None reproduced both Sagittarius rising and Ardra at 08:41. At the estimated location, Lahiri first gives both at 09:18 Sri Lankan civil time. This is a sensitivity check, not a corrected birth time.",
+      "starFinding": "All six calculations place the end of Dhanishta on 28 January 1952, before the recorded date. We could not identify the original almanac tables, so both discrepancies remain open.",
       "timedCharts": "One 2001 chart agrees on Ardra and a Gemini Moon. The rising sign appears to be Sagittarius, while the engine gives Scorpio. Four planetary signs in a damaged 1975 chart appear to agree.",
       "undatedTimes": "Two other records lack a confirmed birth time. The 1952 catalogue entry differs from our calculations. The 1927 date spans two Nakshatras.",
       "manuscriptLink": "View the four archive records and calculations",

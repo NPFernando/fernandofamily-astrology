@@ -17,7 +17,7 @@
 }
 
 .dark {
-  --background: #12100d;
+  --background: #0c1528;
   --foreground: #f3ead9;
   --accent: #f5b942;
 }
@@ -131,6 +131,23 @@ body.pancha-live-active main {
    never prints. The visibility approach keeps layout computation intact
    while suppressing everything except the sheet subtree. */
 @media print {
+  body:has(> .birth-print) > :not(.birth-print) {
+    display: none !important;
+  }
+  body:has(> .birth-print) {
+    display: block !important;
+    background: white !important;
+    color: black !important;
+  }
+  .birth-print {
+    display: block !important;
+    font-size: 10pt;
+    line-height: 1.3;
+    print-color-adjust: exact;
+  }
+  .birth-print tr {
+    break-inside: avoid;
+  }
   /* Pages WITH a dedicated print sheet (the Pancha Pakshi calculator) print
      only that sheet. Pages without one (body lacks .has-print-sheet) print
      their normal content, relying on print: utilities to hide controls —
@@ -157,4 +174,28 @@ body.pancha-live-active main {
   @page {
     margin: 14mm;
   }
+}
+
+:lang(si) :is(h1,h2,h3,summary,button,nav a) {
+  line-height: 1.65;
+  letter-spacing: normal;
+}
+
+:where(a, button, input, summary, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  scroll-margin-block: 6rem;
+}
+:lang(si) :is(p, dd, li, label, select) {
+  line-height: 1.8;
+  letter-spacing: normal;
+}
+@media (max-width: 640px) {
+  main :is(select, input:not([type="checkbox"], [type="radio"], [type="range"])) {
+    max-width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  main :is(h1,h2,h3,dd,button,summary) { overflow-wrap: anywhere; }
+  main :is(summary,button:not([role="switch"])) { min-height: 44px; }
 }

@@ -720,6 +720,18 @@ export class ApiError extends Error {
   }
 }
 
+export function birthCalculationError(
+  error: unknown,
+  ui: { error: string; skippedBirthTime: string; repeatedBirthTime: string },
+): string {
+  if (error instanceof ApiError && error.status === 422 && error.body &&
+      typeof error.body === "object" && "message" in error.body) {
+    if (error.body.message === "nonexistent_birth_time") return ui.skippedBirthTime;
+    if (error.body.message === "ambiguous_birth_time") return ui.repeatedBirthTime;
+  }
+  return ui.error;
+}
+
 async function postJson<TResponse>(path: string, body: unknown): Promise<TResponse> {
   const { data } = await postJsonWithMeta<TResponse>(path, body);
   return data;
@@ -885,6 +897,20 @@ export function fetchNavamsaChart(body: NavamsaChartRequest): Promise<NavamsaCha
     return data as NavamsaChart;
   });
   return res;
+}
+
+export type Sensitivity = ApiSchemas["Sensitivity"];
+
+export async function fetchSensitivity(body: BirthChartRequest): Promise<Sensitivity> {
+  const response = await fetch("/api/v1/birth-chart/sensitivity", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) throw new ApiError(response.status, data);
+  return data;
 }
 
 export function fetchBirthChart(body: BirthChartRequest): Promise<BirthChart> {

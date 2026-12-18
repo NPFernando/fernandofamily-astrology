@@ -120,7 +120,7 @@ export function SavedProfiles({
             {profiles.map((p) => (
               <span
                 key={p.id}
-                className={`flex items-center gap-1 rounded-full border text-sm dark:border-white/20 ${
+                className={`flex max-w-full flex-wrap items-center gap-1 rounded-2xl border text-sm dark:border-white/20 ${
                   activeId === p.id ? "border-accent bg-accent/10 text-accent" : "border-black/10"
                 }`}
               >
@@ -128,7 +128,7 @@ export function SavedProfiles({
                   type="button"
                   aria-pressed={activeId === p.id}
                   onClick={() => pickProfile(p)}
-                  className="flex min-h-9 items-center gap-2 rounded-l-full py-1.5 pl-3 pr-1 hover:bg-black/5 dark:hover:bg-white/10"
+                  className="flex min-h-11 min-w-0 items-center gap-2 rounded-l-full py-1.5 pl-3 pr-1 hover:bg-black/5 dark:hover:bg-white/10"
                 >
                   {p.bird && <ProfileBirdIcon bird={p.bird} />}
                   {chipText(p)}
@@ -141,7 +141,7 @@ export function SavedProfiles({
                   type="button"
                   onClick={() => handleRemove(p.id)}
                   aria-label={`${dict.ui.deleteProfile}: ${p.label}`}
-                  className="rounded-r-full py-1.5 pl-1 pr-2 text-xs opacity-50 hover:opacity-100"
+                  className="min-h-11 min-w-11 rounded-r-full text-sm opacity-85 hover:opacity-100"
                 >
                   ✕
                 </button>

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/lib/locale-context";
 import { resolveKey, translateEnum } from "@/lib/i18n";
 import { features } from "@/lib/feature-registry";
-import { ApiError, type ScheduleRequest, type ScheduleResponse } from "@/lib/api-client";
+import { ApiError, birthCalculationError, type ScheduleRequest, type ScheduleResponse } from "@/lib/api-client";
 import { BirthInputForm } from "@/components/pancha-pakshi/BirthInputForm";
 import { NakshatraPakshaForm } from "@/components/pancha-pakshi/NakshatraPakshaForm";
 import { BirdSelector } from "@/components/pancha-pakshi/BirdSelector";
@@ -115,7 +115,8 @@ export function PanchaPakshiClient() {
       // Offline / request failed — fall back to the last cached schedule,
       // clearly labeled as cached, never presented as live. No client-side
       // fallback astronomical calculation is used.
-      const cached = unlocked ? vaultData.cachedSchedule ?? null : null;
+      const cached = unlocked && !(e instanceof ApiError && e.status === 422)
+        ? vaultData.cachedSchedule ?? null : null;
       if (cached) {
         setSchedule(cached.schedule);
         setServerTime(null);
@@ -123,12 +124,12 @@ export function PanchaPakshiClient() {
         setIsStale(true);
         setCachedAtIso(cached.cachedAtIso);
       } else {
-        setError(e instanceof ApiError ? dict.ui.error : dict.ui.error);
+        setError(birthCalculationError(e, dict.ui));
       }
     } finally {
       setLoading(false);
     }
-  }, [dict.ui.error, unlocked, updateVault, vaultData.cachedSchedule]);
+  }, [dict.ui, unlocked, updateVault, vaultData.cachedSchedule]);
 
   useEffect(() => {
     if (!vaultReady || initializedForUnlock.current === unlocked) return;

@@ -237,6 +237,7 @@ test("family almanac: landing card, nav link, and sitemap are present", async ({
   await expect(
     page.getByRole("link", { name: new RegExp(DICTS.en.features.familyAlmanac.title) }).first(),
   ).toBeVisible();
+  await page.locator('details[data-group="planning"] summary').click();
   await page.getByRole("link", { name: DICTS.en.nav.familyAlmanac }).first().click();
   await expect(page).toHaveURL(/\/en\/family-almanac$/);
   await waitForFamilyAlmanac(page, "en");

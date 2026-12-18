@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { useLocale } from "@/lib/locale-context";
-import { ApiError, fetchPorondamMatch, type PorondamResponse } from "@/lib/api-client";
+import { birthCalculationError, fetchPorondamMatch, type PorondamResponse } from "@/lib/api-client";
 import { nakshatraName, translateEnum } from "@/lib/i18n";
 import {
   DEFAULT_LOCATION,
@@ -83,7 +83,7 @@ export function PorondamClient() {
       void saveRecentBirthDetails({ birth_date: bride.dateTime.date, birth_time: partyToInput(bride).birth_time });
       void saveRecentBirthDetails({ birth_date: groom.dateTime.date, birth_time: partyToInput(groom).birth_time });
     } catch (e) {
-      setError(e instanceof ApiError ? dict.ui.error : dict.ui.error);
+      setError(birthCalculationError(e, dict.ui));
     } finally {
       setLoading(false);
     }

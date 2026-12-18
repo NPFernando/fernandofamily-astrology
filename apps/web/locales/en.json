@@ -3,9 +3,23 @@
     "name": "Fernando Family Astrology",
     "tagline": "Traditional astrology tools, calculated precisely."
   },
+  "overview": {
+    "today": "Today",
+    "charts": "My horoscope",
+    "planning": "Planning",
+    "matching": "Compatibility",
+    "learn": "Learn",
+    "colombo": "Today in Colombo",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset",
+    "star": "Nakshatra at sunrise",
+    "rahu": "Rahu Kalam",
+    "times": "View favourable times",
+    "unavailable": "Daily summary unavailable"
+  },
   "landing": {
     "journeysTitle": "Start with what you need today",
-    "journeysBody": "Choose a simple path, then keep exploring every tool below. Your private details stay on this device unless you explicitly use an account feature.",
+    "journeysBody": "Calculations send the details you enter to our server for processing. You choose whether to save a profile.",
     "todayTitle": "Plan today",
     "todayBody": "See the daily guide, Panchanga context and favourable windows.",
     "personTitle": "Understand a birth profile",

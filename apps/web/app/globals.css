@@ -17,7 +17,7 @@
 }
 
 .dark {
-  --background: #12100d;
+  --background: #0c1528;
   --foreground: #f3ead9;
   --accent: #f5b942;
 }
@@ -157,4 +157,9 @@ body.pancha-live-active main {
   @page {
     margin: 14mm;
   }
+}
+
+:lang(si) :is(h1,h2,h3,summary,button,nav a) {
+  line-height: 1.65;
+  letter-spacing: normal;
 }

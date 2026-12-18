@@ -10,6 +10,7 @@ export function LanguageSwitch() {
   const signedIn = Boolean(probe.user?.email);
 
   async function choose(next: "en" | "si") {
+    if (next === locale) return;
     if (signedIn) await saveAccountPreferences({ locale: next });
     switchLocale(next);
   }
@@ -25,7 +26,7 @@ export function LanguageSwitch() {
         onClick={() => void choose("si")}
         aria-pressed={locale === "si"}
         className={`rounded-full px-2.5 py-1 ${
-          locale === "si" ? "bg-accent text-white" : "opacity-70 hover:opacity-100"
+          locale === "si" ? "bg-accent text-white dark:text-slate-950" : "opacity-70 hover:opacity-100"
         }`}
       >
         සිංහල
@@ -35,7 +36,7 @@ export function LanguageSwitch() {
         onClick={() => void choose("en")}
         aria-pressed={locale === "en"}
         className={`rounded-full px-2.5 py-1 ${
-          locale === "en" ? "bg-accent text-white" : "opacity-70 hover:opacity-100"
+          locale === "en" ? "bg-accent text-white dark:text-slate-950" : "opacity-70 hover:opacity-100"
         }`}
       >
         English

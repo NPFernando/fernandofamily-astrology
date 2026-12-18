@@ -88,6 +88,7 @@ test("horoscope report: landing card, nav link, and sitemap are present", async 
   await expect(
     page.getByRole("link", { name: new RegExp(DICTS.en.features.horoscopeReport.title) }).first(),
   ).toBeVisible();
+  await page.locator('details[data-group="charts"] summary').click();
   await page.getByRole("link", { name: DICTS.en.nav.horoscopeReport }).first().click();
   await expect(page).toHaveURL(/\/en\/horoscope-report$/);
 

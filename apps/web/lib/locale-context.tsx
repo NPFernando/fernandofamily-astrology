@@ -37,6 +37,7 @@ export function LocaleProvider({
       const rest = SUPPORTED_LOCALES.some((l) => pathname.startsWith(`/${l}`))
         ? pathname.slice(3)
         : pathname;
+      window.dispatchEvent(new Event("ff:locale-change"));
       router.push(`/${next}${rest}`);
     },
     [pathname, router],

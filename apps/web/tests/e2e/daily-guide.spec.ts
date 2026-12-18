@@ -250,6 +250,7 @@ test("daily guide: landing card, nav link, and sitemap are present", async ({ pa
   await expect(
     page.getByRole("link", { name: new RegExp(DICTS.en.features.dailyGuide.title) }).first(),
   ).toBeVisible();
+  await page.locator('details[data-group="today"] summary').click();
   await page.getByRole("link", { name: DICTS.en.nav.dailyGuide }).first().click();
   await expect(page).toHaveURL(/\/en\/daily-guide$/);
   await waitForDailyGuide(page, "en");

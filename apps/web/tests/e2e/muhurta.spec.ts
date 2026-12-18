@@ -170,6 +170,7 @@ test("muhurta: landing card, nav link, and sitemap are present", async ({ page, 
   await expect(
     page.getByRole("link", { name: new RegExp(DICTS.en.features.muhurta.title) }).first(),
   ).toBeVisible();
+  await page.locator('details[data-group="planning"] summary').click();
   await page.getByRole("link", { name: DICTS.en.nav.muhurta }).first().click();
   await expect(page).toHaveURL(/\/en\/muhurta$/);
   await waitForMuhurta(page);

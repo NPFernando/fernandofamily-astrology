@@ -78,9 +78,10 @@ def test_golden_indices_match_vendored_engine(loc, date_str):
     offset_hours = resolve_utc_offset_hours(d, ZoneInfo(loc["iana_tz"]))
     jd, place = _noon_jd_and_place(loc, d, offset_hours)
 
-    raw_tithi = adapter.tithi(jd, place)
-    raw_nak = adapter.nakshatra(jd, place)
-    raw_yoga = adapter.yogam(jd, place)
+    sunrise = pp_adapter.sunrise(jd, place)[2]
+    raw_tithi = adapter.tithi(sunrise, place)
+    raw_nak = adapter.nakshatra(sunrise, place)
+    raw_yoga = adapter.yogam(sunrise, place)
     raw_month = adapter.lunar_month(jd, place)
 
     assert body["tithi"][0]["index"] == int(raw_tithi[0])

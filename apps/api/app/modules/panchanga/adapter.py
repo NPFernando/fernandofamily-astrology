@@ -35,6 +35,11 @@ def tithi(jd: float, p) -> list:
     return drik.tithi(jd, p)
 
 
+def moon_longitude(jd: float, p) -> float:
+    """Lahiri Moon longitude for a local-embedded JD."""
+    return drik.lunar_longitude(jd - p.timezone / 24)
+
+
 def nakshatra(jd: float, p) -> list:
     """[nak_no(1..27), pada(1..4), start_hrs, end_hrs] + optionally
     [next_no, next_pada, next_end_hrs] (note: no next_start)."""
@@ -68,6 +73,10 @@ def raasi(jd: float, p) -> list:
     as tithi/nakshatra.
     """
     return drik.raasi(jd, p)
+
+
+def next_moon_rashi_entry_jd(jd: float, p) -> float:
+    return drik.next_planet_entry_date(const._MOON, jd, p, direction=1)[0]
 
 
 def previous_moon_rashi_entry_jd(jd: float, p) -> float:

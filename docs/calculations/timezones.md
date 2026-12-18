@@ -8,7 +8,15 @@ Longitude alone is never used to infer a timezone or UTC offset — two
 places at similar longitude can be in very different timezones (political
 boundaries, DST rules), so this would silently produce wrong local times.
 
-## DST-correct by construction
+## Birth times
+
+The exact local birth time is round-tripped through UTC using both IANA
+fold choices. A skipped time has no valid UTC instant. A repeated time has
+two. Both return HTTP 422 with a distinct message until the API can accept
+an explicit occurrence. Neither response includes the input. Sunrise
+rollback only selects a timetable and never changes a birth date.
+
+## Schedule days
 
 The UTC offset used for a calculation is resolved for the *effective*
 sunrise-based date (see [`schedule.md`](schedule.md)'s rollback rule), not

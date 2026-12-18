@@ -76,7 +76,9 @@ def tara_bala_groups(jd: float, p) -> list[list[int]]:
 
 
 def natal_moon_rashi_1based(jd: float, p) -> int:
-    return drik.raasi(jd, p)[0]
+    # drik.raasi uses the unadjusted JD for its calendar convention.
+    # Natal signs must use the same UT instant as the D1 Moon.
+    return int(drik.lunar_longitude(jd - p.timezone / 24) // 30) + 1
 
 
 def chandrashtama_today(jd: float, p) -> tuple[int, float]:

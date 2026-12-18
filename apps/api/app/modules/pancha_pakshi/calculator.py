@@ -1,10 +1,11 @@
 from datetime import date as date_type
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from app.modules.pancha_pakshi import adapter, repository
 from app.modules.pancha_pakshi.enums import BirdId, PakshaId, PeriodKind
 from app.modules.pancha_pakshi.errors import (
+    InvalidInputError,
     PanchaPakshiInternalError,
     SunriseUnavailableError,
 )
@@ -30,6 +31,22 @@ def resolve_utc_offset_hours(target_date: date_type, tz: ZoneInfo) -> float:
     """
     probe = datetime(target_date.year, target_date.month, target_date.day, 12, 0, tzinfo=tz)
     return probe.utcoffset().total_seconds() / 3600.0
+
+
+def birth_offset_hours(day: date_type, clock: time, tz: ZoneInfo) -> float:
+    """Resolve the exact wall time, never guessing across gaps or folds."""
+    wall = datetime.combine(day, clock, tzinfo=None)
+    offsets = set()
+    for fold in (0, 1):
+        candidate = wall.replace(tzinfo=tz, fold=fold)
+        back = candidate.astimezone(timezone.utc).astimezone(tz)
+        if back.replace(tzinfo=None) == wall:
+            offsets.add(candidate.utcoffset())
+    if not offsets:
+        raise InvalidInputError("nonexistent_birth_time")
+    if len(offsets) > 1:
+        raise InvalidInputError("ambiguous_birth_time")
+    return offsets.pop().total_seconds() / 3600
 
 
 def _jd_to_aware_datetime(jd: float, offset_hours: float) -> datetime:
@@ -105,7 +122,11 @@ def compute_birth_bird(
     bird. Rashi is only meaningful when derived from a full birth moment
     like this one (see compute_chandrashtama's docstring for why Method B's
     bare nakshatra_index can't substitute)."""
-    jd, _, _, place = resolve_effective_jd(y, m, d, hh, mm, ss, name, latitude, longitude, tz)
+    # Sunrise rollback selects the schedule day only, never a natal instant.
+    adapter.ensure_ayanamsa()
+    offset = birth_offset_hours(date_type(y, m, d), time(hh, mm, ss), tz)
+    place = adapter.place(name, latitude, longitude, offset)
+    jd = adapter.julian_day_number(adapter.date(y, m, d), (hh, mm, ss))
     nakshatra_1based = adapter.nakshatra_index_1based(jd, place)
     paksha_1based = adapter.paksha_index_1based(jd, place)
     bird_1based = adapter.birth_bird_1based(nakshatra_1based, paksha_1based)

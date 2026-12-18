@@ -25,7 +25,8 @@ export function ServiceWorkerRegister() {
   }, []);
 
   useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
+    // Preloading every locale route forces the dev server to compile the entire site.
+    if (process.env.NODE_ENV === "development" || !("serviceWorker" in navigator)) return;
 
     let registration: ServiceWorkerRegistration | undefined;
     let disposed = false;

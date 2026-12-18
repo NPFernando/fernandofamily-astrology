@@ -143,3 +143,21 @@ def test_compute_poya_on_ordinary_day():
     assert not is_poya and poya is None
     assert nxt.date == date(2026, 7, 29)
     assert month.key == "esala"
+
+
+def test_published_calendar_matches_all_fixture_names_and_dates():
+    from app.modules.panchanga.poya_calendar import published_poya
+
+    for entry in _fixture():
+        day = date.fromisoformat(entry["date"])
+        expected = (day, _gazette_key(entry["name"]))
+        assert published_poya(day) == expected
+        assert published_poya(day - timedelta(days=1)) == expected
+        assert published_poya(day + timedelta(days=1)) != expected
+
+
+def test_independent_2027_astronomical_rule():
+    # Exercise the fallback directly, without consulting the published calendar.
+    for month, day in enumerate([22, 20, 22, 20, 19, 18, 18, 16, 15, 15, 13, 13], 1):
+        target = date(2027, month, day)
+        assert calculator.compute_poya(target, _place(), 5.5)[0]

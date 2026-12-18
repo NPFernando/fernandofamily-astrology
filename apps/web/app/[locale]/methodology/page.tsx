@@ -33,6 +33,19 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
         <p className="mt-3 leading-relaxed">{m.comparison}</p>
         <p className="mt-3 leading-relaxed">{m.comparisonOffset}</p>
       </section>
+      <section className="mt-8">
+        <h2 className="text-xl font-bold">{m.manuscriptTitle}</h2>
+        <p className="mt-3 leading-relaxed">{m.timedCharts}</p>
+        <p className="mt-3 leading-relaxed">{m.undatedTimes}</p>
+        <a
+          href={`${PUBLIC_REPOSITORY_URL}/blob/${revision}/docs/calculations/sri-lankan-manuscripts.md`}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="mt-4 inline-block underline"
+        >
+          {m.manuscriptLink}
+        </a>
+      </section>
       <a
         href={`${PUBLIC_REPOSITORY_URL}/tree/${revision}/docs/calculations`}
         target="_blank"

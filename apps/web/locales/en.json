@@ -727,6 +727,10 @@
     },
     "methodology": {
       "comparisonTitle": "Checking historical birth charts",
+      "manuscriptTitle": "Sri Lankan palm-leaf horoscopes",
+      "timedCharts": "One 2001 chart agrees on Ardra and a Gemini Moon. The rising sign appears to be Sagittarius, while the engine gives Scorpio. Four planetary signs in a damaged 1975 chart appear to agree.",
+      "undatedTimes": "Two other records lack a confirmed birth time. The 1952 catalogue entry differs from our calculations. The 1927 date spans two Nakshatras.",
+      "manuscriptLink": "View the four archive records and calculations",
       "comparison": "We compared 100 published AstroSage charts from 1802 to 1967, covering all 27 Nakshatras. Using each chart’s stated time offset, the birth star, Pada and Moon sign matched in every case. This checks the calculations. It cannot confirm recorded birth times or predictions.",
       "comparisonOffset": "For example, 10:00 on 8 January 1899 at UTC+05:30 gives Vishakha, Pada 4. The same clock reading in historical Colombo (UTC+05:19:32) gives Anuradha, Pada 1. Check which time standard an old record uses.",
       "title": "Methodology",

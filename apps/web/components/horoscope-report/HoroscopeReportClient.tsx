@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/lib/locale-context";
@@ -91,7 +92,7 @@ export function HoroscopeReportClient() {
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
   const [location, setLocation] = useState<LocationValue | null>(null);
-  const [result, setResult] = useState<ReportResult | null>(null);
+  const [snapshot, setResult] = useState<ReportResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -118,10 +119,16 @@ export function HoroscopeReportClient() {
   }, [privatePeople.person]);
 
   const canCalculate = birthDate !== "" && birthTime !== "" && location !== null;
+  const result = snapshot && location && snapshot.request.birth_date === birthDate
+    && snapshot.request.birth_time === (birthTime.length === 5 ? birthTime + ":00" : birthTime)
+    && snapshot.request.latitude === location.latitude && snapshot.request.longitude === location.longitude
+    && snapshot.request.iana_tz === location.iana_tz && snapshot.request.location_name === location.name
+    ? snapshot : null;
   const currentDasha = useMemo(() => (result ? findCurrentDasha(result.dasha.periods, todayKey()) : null), [result]);
 
   async function calculate() {
     if (!canCalculate) return;
+    setResult(null);
     setLoading(true);
     setError(null);
     setShareError(false);
@@ -238,6 +245,8 @@ export function HoroscopeReportClient() {
           <TargetDateTimeFields
             value={{ date: birthDate, time: birthTime }}
             onChange={(value) => {
+              setResult(null);
+              setError(null);
               setBirthDate(value.date);
               setBirthTime(value.time);
             }}
@@ -246,7 +255,7 @@ export function HoroscopeReportClient() {
           />
           <div>
             <p className="mb-2 text-sm opacity-70">{dict.ui.location}</p>
-            <LocationPicker value={location} onChange={setLocation} />
+            <LocationPicker value={location} onChange={place => { setResult(null); setError(null); setLocation(place); }} />
           </div>
           <button
             type="button"
@@ -346,6 +355,17 @@ export function HoroscopeReportClient() {
             <p data-testid="horoscope-report-summary" className="mt-2 text-sm leading-relaxed">
               {report.identityLine}
             </p>
+          </section>
+
+          <section aria-labelledby="reading-guide" className="rounded-xl border border-accent/25 bg-accent/5 p-4 print-avoid-break">
+            <h2 id="reading-guide" className="font-semibold">{dict.personalDay.reading}</h2>
+            <dl className="my-4 grid gap-4 text-sm leading-relaxed sm:grid-cols-3">
+              {[[report.nakshatra, dict.personalDay.moon],
+                [dict.horoscopeReport.chartTitle, dict.personalDay.houses],
+                [currentDasha ? translateEnum(dict, "horaPlanets", currentDasha.mahadasha.key) : dict.horoscopeReport.dashaTitle, dict.personalDay.periods]
+              ].map(([heading, text]) => <div key={text}><dt className="mb-1 font-semibold">{heading}</dt><dd>{text}</dd></div>)}
+            </dl>
+            <Link className="underline underline-offset-4 print:hidden" href={`/${locale}/methodology`}>{dict.personalDay.method}</Link>
           </section>
 
           <section data-testid="horoscope-report-current-dasha" className="rounded-xl border border-black/10 bg-white/30 p-4 dark:border-white/10 dark:bg-white/[.03]">

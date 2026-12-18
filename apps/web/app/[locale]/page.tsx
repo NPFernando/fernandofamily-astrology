@@ -100,7 +100,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             { key: "person", href: "/birth-nakshatra", icon: "birth-nakshatra" as const, title: dict.landing.personTitle, body: dict.landing.personBody },
             { key: "family", href: "/family-almanac", icon: "family-almanac" as const, title: dict.landing.familyTitle, body: dict.landing.familyBody },
           ].map((journey) => (
-            <Link
+            <Link prefetch={false}
               key={journey.key}
               href={`/${locale}${journey.href}`}
               className="rounded-xl border border-black/10 bg-background/65 p-4 transition hover:border-accent/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-white/10"
@@ -117,7 +117,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         {features.map((f) => {
           const visual = isFeatureVisualId(f.icon) ? f.icon : null;
           return (
-            <Link
+            <Link prefetch={false}
               key={f.id}
               href={`/${locale}${f.route}`}
               className="group flex h-full flex-col overflow-hidden rounded-lg border border-black/10 bg-white/30 shadow-sm transition hover:border-accent/50 hover:shadow-md motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/[.03] dark:focus-visible:ring-offset-background"
@@ -148,16 +148,16 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
       <section className="rounded-lg border border-black/10 bg-white/25 p-4 text-sm opacity-80 dark:border-white/10 dark:bg-white/[.03]">
         <p>{dict.disclaimer.text}</p>
-        <Link href={`/${locale}/disclaimer`} className="mt-1 inline-block underline">
+        <Link prefetch={false} href={`/${locale}/disclaimer`} className="mt-1 inline-block underline">
           {dict.nav.disclaimer}
         </Link>
       </section>
 
       <section className="flex flex-wrap gap-4 text-sm">
-        <Link href={`/${locale}/methodology`} className="underline">
+        <Link prefetch={false} href={`/${locale}/methodology`} className="underline">
           {dict.nav.methodology}
         </Link>
-        <Link href={`/${locale}/licensing`} className="underline">
+        <Link prefetch={false} href={`/${locale}/licensing`} className="underline">
           {dict.nav.licensing}
         </Link>
       </section>

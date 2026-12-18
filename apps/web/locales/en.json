@@ -1,4 +1,20 @@
 {
+  "personalDay": {
+    "title": "My day in Colombo",
+    "hint": "Choose a saved profile to see its traditional timings. To add one, calculate your birth star and select Save as profile.",
+    "choose": "Choose a profile",
+    "rename": "Rename",
+    "create": "Find my birth star",
+    "save": "Save",
+    "cancel": "Cancel",
+    "windows": "Top favourable periods from sunrise to the next sunrise, in Sri Lanka time. These may include earlier hours.",
+    "skip": "Skip to content",
+    "reading": "How to read your report",
+    "moon": "The Moon’s position at birth determines your Nakshatra and its quarter (Pada). Your Moon sign uses a wider division of the same sky.",
+    "houses": "The ascendant marks the sign rising at your birthplace. Read the houses from there. A small change in birth time can shift the ascendant near a boundary.",
+    "periods": "The Mahadasha is the longer period. The Antardasha is a shorter period inside it. Compare their dates below. These traditional cycles do not guarantee events.",
+    "method": "Explore the calculation method"
+  },
   "platform": {
     "name": "Fernando Family Astrology",
     "tagline": "Traditional astrology tools, calculated precisely."

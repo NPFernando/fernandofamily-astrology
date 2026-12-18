@@ -29,6 +29,9 @@ for (const locale of ["en", "si"] as const) {
       dict.horoscopeReport.currentMahadasha,
     );
     await expect(page.locator('[data-testid="dasha-period"]')).toHaveCount(9);
+    await expect(page.getByRole("heading", { name: dict.personalDay.reading })).toBeVisible();
+    await page.locator('input[type="time"]').fill("13:15:00");
+    await expect(page.getByTestId("horoscope-report-summary")).toHaveCount(0);
     watcher.assertClean();
   });
 }

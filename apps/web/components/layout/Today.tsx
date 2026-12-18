@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonalDay } from "./PersonalDay";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchPanchanga, type DailyPanchanga } from "@/lib/api-client";
@@ -28,9 +29,11 @@ export function Today() {
         if (!disposed && date === current) setDay(null);
       });
     }
+    function reconnect() { current = ""; refresh(); }
+    window.addEventListener("online", reconnect);
     refresh();
     const timer = window.setInterval(refresh, 60000);
-    return () => { disposed = true; window.clearInterval(timer); };
+    return () => { disposed = true; window.removeEventListener("online", reconnect); window.clearInterval(timer); };
   }, []);
 
   const clock = new Intl.DateTimeFormat(locale, { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -44,6 +47,7 @@ export function Today() {
   ];
 
   return (
+    <>
     <section className="rounded-2xl border border-amber-300/25 bg-[#10203c] p-5 text-white shadow-lg sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">
@@ -64,5 +68,7 @@ export function Today() {
           ))}
         </dl>}
     </section>
+    {day && <PersonalDay date={day.date} />}
+    </>
   );
 }
